@@ -44,7 +44,7 @@ html body>#tick.solo{position:fixed;top:0;left:0;right:0}
   <div class="lg"><img data-logo alt="Logo" src="logo.png"><div><b>Daarul Fikr<small>Rumah Quran dan Literasi</small></b></div></div>
   <h1>Masuk Portal</h1>
   <p class="sub">Satu pintu untuk semua. Anda akan diarahkan otomatis sesuai peran akun.</p>
-  <div class="perans"><span>Admin</span><span>Pengurus</span><span>Pengajar</span><span>Orang Tua</span></div>
+  <div class="perans"><span>Admin</span><span>Direktur</span><span>Sekretaris</span><span>Bendahara</span><span>Pengajar</span><span>Orang Tua</span></div>
   <div class="tabs"><button id="tm" class="on" type="button">Masuk</button><button id="td" type="button">Daftar Orang Tua</button></div>
   <form id="fl">
     <label>Email / Username<input id="le" autocomplete="username" required></label>
@@ -76,11 +76,11 @@ html body>#tick.solo{position:fixed;top:0;left:0;right:0}
 <script>
 (function(){
 var $=function(i){return document.getElementById(i)};
-var HOME=Object.assign({sekretaris:'admin.html',bendahara:'admin.html',kepala:'admin.html',direktur:'admin.html'},window.PORTAL_HOME||{}),OK=['admin.html','ortu.html','portal-pengajar.html'];
+var HOME=Object.assign({sekretaris:'pengurus.html',bendahara:'pengurus.html',kepala:'pengurus.html',direktur:'pengurus.html'},window.PORTAL_HOME||{}),OK=['admin.html','pengurus.html','ortu.html','portal-pengajar.html'];
 function tujuan(r){
   var n=new URLSearchParams(location.search).get('next');
   var h=HOME[r]||'ortu.html';
-  if(n&&OK.indexOf(n)>=0){var b={'admin.html':['admin','kepala','direktur','sekretaris','bendahara'],'portal-pengajar.html':['pengajar','admin'],'ortu.html':['ortu']};if(b[n].indexOf(r)>=0)return n}
+  if(n&&OK.indexOf(n)>=0){var b={'admin.html':['admin'],'pengurus.html':['kepala','direktur','sekretaris','bendahara'],'portal-pengajar.html':['pengajar','admin'],'ortu.html':['ortu']};if(b[n].indexOf(r)>=0)return n}
   return h;
 }
 function tab(d){$('tm').classList.toggle('on',!d);$('td').classList.toggle('on',d);$('fl').hidden=d;$('fr').hidden=!d}
