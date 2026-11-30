@@ -1,7 +1,7 @@
 /* Penjaga portal: satu pintu masuk (masuk.html). Setiap portal memeriksa peran akun lalu mengarahkan ke tempat yang benar. */
 (function(){
-  var HOME={admin:'admin.html',kepala:'admin.html',pengajar:'portal-pengajar.html',ortu:'ortu.html'};
-  var BOLEH={'admin.html':['admin','kepala'],'portal-pengajar.html':['pengajar','admin'],'ortu.html':['ortu']};
+  var HOME={admin:'admin.html',kepala:'admin.html',sekretaris:'admin.html',bendahara:'admin.html',pengajar:'portal-pengajar.html',ortu:'ortu.html'};
+  var BOLEH={'admin.html':['admin','kepala','sekretaris','bendahara'],'portal-pengajar.html':['pengajar','admin'],'ortu.html':['ortu']};
   var hal=(location.pathname.split('/').pop()||'index.html');
   function buka(){var h=document.getElementById('pg-h');if(h)h.remove();document.documentElement.style.visibility='visible'}
   function ke(u){location.replace(u)}
