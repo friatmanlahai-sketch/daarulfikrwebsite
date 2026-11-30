@@ -1,0 +1,29 @@
+<!-- MENU APLIKASI: tempel sebelum </body> pada index.html -->
+<style>
+#apk-b{position:fixed;right:16px;bottom:16px;z-index:9998;border:0;cursor:pointer;display:flex;align-items:center;gap:8px;padding:13px 18px;border-radius:99px;font:700 15px system-ui,sans-serif;color:#fff;background:linear-gradient(135deg,#10c58b,#0c7a52);box-shadow:0 12px 28px rgba(8,64,43,.35)}
+#apk-o{position:fixed;inset:0;z-index:9999;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(4,35,26,.6);backdrop-filter:blur(6px)}
+#apk-o.on{display:flex}
+#apk-p{background:#fff;color:#173d2c;border-radius:26px;padding:22px;width:100%;max-width:560px;max-height:90vh;overflow:auto;font-family:system-ui,sans-serif}
+#apk-p h2{margin:0 0 4px;font-size:22px}#apk-p p{margin:0 0 16px;color:#5b6b62;font-size:14px}
+.apk-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px}
+.apk-g a{display:block;text-decoration:none;color:inherit;background:#f1f7f3;border:1px solid #dbe6df;border-radius:18px;padding:16px;transition:.2s}
+.apk-g a:hover{transform:translateY(-3px);background:#e3f3ea;box-shadow:0 10px 22px rgba(8,64,43,.15)}
+.apk-g i{font-style:normal;font-size:30px;display:block;margin-bottom:6px}.apk-g b{display:block}.apk-g small{color:#5b6b62}
+#apk-x{float:right;border:0;background:#eef2f0;width:36px;height:36px;border-radius:50%;cursor:pointer;font-size:16px}
+@media(prefers-reduced-motion:reduce){.apk-g a{transition:none}}
+</style>
+<button id="apk-b" type="button" aria-haspopup="dialog">📱 Aplikasi</button>
+<div id="apk-o" role="dialog" aria-modal="true" aria-label="Menu aplikasi"><div id="apk-p">
+ <button id="apk-x" type="button" aria-label="Tutup">✕</button>
+ <h2>Menu Aplikasi</h2><p>Pilih aplikasi sesuai peran Anda.</p>
+ <div class="apk-g">
+  <a href="presensi.html"><i>🕘</i><b>Portal Presensi</b><small>Pegawai &amp; pengajar: absen masuk/pulang</small></a>
+  <a href="admin.html"><i>🛡</i><b>Panel Admin</b><small>Kelola seluruh data</small></a>
+  <a href="admin.html"><i>👑</i><b>Direktur</b><small>Pantau santri &amp; laporan</small></a>
+  <a href="admin.html"><i>📋</i><b>Sekretaris</b><small>Surat, rapat, arsip</small></a>
+  <a href="admin.html"><i>💰</i><b>Bendahara</b><small>Kas, RAB, pembayaran</small></a>
+  <a href="ortu.html"><i>👨‍👩‍👧</i><b>Orang Tua</b><small>Pantau ananda</small></a>
+ </div></div></div>
+<script>(function(){var o=document.getElementById('apk-o');function t(v){o.classList.toggle('on',v)}
+document.getElementById('apk-b').onclick=function(){t(true)};document.getElementById('apk-x').onclick=function(){t(false)};
+o.onclick=function(e){if(e.target===o)t(false)};document.addEventListener('keydown',function(e){if(e.key==='Escape')t(false)})})();</script>
