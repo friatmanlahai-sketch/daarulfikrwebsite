@@ -110,6 +110,12 @@
         var u = await new Promise(function (res) { var off = au.onAuthStateChanged(function (x) { off(); res(x); }); });
         if (!u) return null;
       }
+      if (cloud) {
+        try {
+          var s0 = await fs.collection('staf').doc(au.currentUser.uid).get();
+          if (s0.exists && s0.data().status !== 'Nonaktif') { var p0 = s0.data().peran; if (p0 === 'Direktur' || p0 === 'Kepala') return 'kepala'; if (p0 === 'Sekretaris') return 'sekretaris'; if (p0 === 'Bendahara') return 'bendahara'; }
+        } catch (e) {}
+      }
       var r = await this.role();
       if (r !== 'ortu' || !cloud) return r;
       try {
