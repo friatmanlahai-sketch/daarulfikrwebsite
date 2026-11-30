@@ -543,9 +543,18 @@ function kunciNama(n){return String(n||'').trim().toLowerCase().replace(/\s+/g,'
 async function dataOrang(){
   var hasil=[],by={},src=[['pengajar','Pengajar'],['struktur','Pegawai']];
   for(var i=0;i<src.length;i++){var L=await qs(db.collection(src[i][0]));
-    L.forEach(function(x){var k=kunciNama(x.nama);if(!k||by[k])return;
-      by[k]={nama:String(x.nama).trim(),peran:src[i][1],jabatan:x.jabatan||'',sumber:src[i][0]+'/'+x.id};hasil.push(by[k])})}
+    L.forEach(function(x){var k=kunciNama(x.nama),ref=src[i][0]+'/'+x.id;if(!k)return;if(by[k]){by[k].refs.push(ref);return}
+      by[k]={nama:String(x.nama).trim(),peran:src[i][1],jabatan:x.jabatan||'',sumber:ref,refs:[ref]};hasil.push(by[k])})}
   return hasil.sort(function(a,b){return a.nama<b.nama?-1:1});
+}
+/* ID Pegawai seperti yang tampil pada data pengajar/pengurus di panel admin (hanya dibaca) */
+function angkaIdp(v){return String(v||'').replace(/^PG-/i,'').replace(/\D/g,'')}
+async function stafData(){try{return await qs(db.collection('staf'))}catch(e){console.warn('staf',e);return[]}}
+async function idData(o,S){
+  var a=S.filter(function(x){return angkaIdp(x.idpj)&&x.peran!=='Pengurus'&&(o.refs.indexOf('pengajar/staf_'+x.id)>=0||o.refs.indexOf('struktur/'+x.sid)>=0||kunciNama(x.nama)===kunciNama(o.nama))})[0];
+  var kontak={},id=a?angkaIdp(a.idpj):'';
+  for(var i=0;i<o.refs.length;i++){var k=await db.collection('kontak').doc(o.refs[i].replace('/','_')).get();kontak[o.refs[i]]=angkaIdp(k.exists&&k.data().idpj);if(!id)id=kontak[o.refs[i]]}
+  return{id:id,kontak:kontak};
 }
 ACT.baru=async function(){
   buka('<h2>Buat akun presensi</h2><p class="m">Memuat data...</p>');
@@ -558,7 +567,7 @@ ACT.baru=async function(){
   $('an').onchange=async function(){
     var pilih=this.value,o=orang[pilih===''?-1:+pilih],f=$('ai'),tombol=$('as');f.value='';if(!o)return;
     tombol.disabled=true;var id='';
-    try{var k=await db.collection('kontak').doc(o.sumber.replace('/','_')).get(),v=k.exists&&k.data().idpj;if(v)id=String(v).replace(/^PG-/i,'').replace(/\D/g,'')}catch(e){console.warn('kontak',e)}
+    try{id=(await idData(o,await stafData())).id}catch(e){console.warn('id',e)}
     if($('an')&&$('an').value===pilih){f.value=id||idBaru();tombol.disabled=false}
   };
   $('as').onclick=async function(){
@@ -573,6 +582,7 @@ ACT.baru=async function(){
       var n=o.nama,r=await buatAuth(id,pw,n);
       await db.collection('akunPresensi').doc(r.uid).set({nama:n,peran:o.peran,jabatan:o.jabatan,idpj:id,email:r.email,hp:'',status:'Aktif',tgl:tglStr(),sumber:o.sumber});
       await db.collection('loginPresensi').doc(kunciId(id)).set({email:r.email});
+      for(var q=0;q<o.refs.length;q++){try{await db.collection('kontak').doc(o.refs[q].replace('/','_')).set({idpj:id},{merge:true})}catch(e){console.warn('kontak',e)}}
       var teks='Portal Presensi Daarul Fikr\nNama: '+n+'\nUsername (ID Pegawai): '+id+'\nKata sandi: '+pw+'\nBuka: '+LINK();
       buka('<h2>✅ Akun dibuat</h2><p class="m">Catat atau kirim sekarang. Kata sandi tidak ditampilkan lagi setelah jendela ini ditutup.</p><pre style="background:#f4f8f5;padding:12px;border-radius:10px;white-space:pre-wrap;word-break:break-all;font-size:13px">'+esc(teks)+'</pre><div style="display:flex;gap:8px;justify-content:flex-end"><button class="g i" id="sl" title="Salin" aria-label="Salin">📋</button><button class="i" id="sw" title="Kirim lewat WhatsApp" aria-label="Kirim lewat WhatsApp">💬</button><button class="g i" id="sd" title="Selesai" aria-label="Selesai">✔</button></div>');
       $('sl').onclick=function(){navigator.clipboard&&navigator.clipboard.writeText(teks);$('sl').textContent='✔'};
@@ -583,7 +593,7 @@ ACT.baru=async function(){
 };
 /* perbaiki login: hanya akun presensi, tidak membaca Manajemen Akun */
 ACT.sinkron=async function(){
-  if(!confirm('Sinkron nama dan jabatan dari data pengajar & pengurus, serta perbaiki login ID Pegawai?\n\nAkun presensi tetap terpisah dari Manajemen Akun.'))return;
+  if(!confirm('Samakan nama, jabatan, dan ID Pegawai akun presensi dengan data pengajar & pengurus?\n\nAkun presensi tetap terpisah dari Manajemen Akun.'))return;
   buka('<h2>Memperbaiki...</h2><p class="m">Mohon tunggu.</p>');
   try{
     var col=db.collection('akunPresensi'),P=await qs(col),ok=0,gagal=[];
@@ -600,9 +610,25 @@ ACT.sinkron=async function(){
     for(var a=0;a<P.length;a++){var u=P[a];if(u.stafId===u.id)continue;var o=bySrc[u.sumber]||byNm[kunciNama(u.nama)];if(!o)continue;
       var d={};if(u.nama!==o.nama)d.nama=o.nama;if(o.jabatan&&u.jabatan!==o.jabatan)d.jabatan=o.jabatan;if(u.sumber!==o.sumber)d.sumber=o.sumber;
       if(Object.keys(d).length){try{await col.doc(u.id).update(d);if(d.nama||d.jabatan)sinkron++}catch(e){gagal.push((u.nama||u.id)+': '+e.message)}}}
+    var S=await stafData(),ubah=[],pakai={};
+    for(var b=0;b<P.length;b++){var w=P[b];if(w.stafId===w.id||w.status==='Nonaktif'||!w.email)continue;
+      var org=bySrc[w.sumber]||byNm[kunciNama(w.nama)];
+      if(!org){gagal.push((w.nama||w.id)+': nama tidak ada di data pengajar/pengurus, ID tidak diubah');continue}
+      try{
+        var info=await idData(org,S),baru=info.id||angkaIdp(w.idpj),lama=kunciId(w.idpj);
+        if(!baru)continue;
+        var peta=db.collection('loginPresensi').doc(baru),g2=await peta.get();
+        if(pakai[baru]||(g2.exists&&g2.data().email!==w.email))throw new Error('ID '+baru+' sudah dipakai akun lain');
+        pakai[baru]=1;
+        if(String(w.idpj)!==baru){
+          await peta.set({email:w.email});await col.doc(w.id).update({idpj:baru});
+          if(lama&&lama!==baru){var ml=db.collection('loginPresensi').doc(lama),gl=await ml.get();if(gl.exists&&gl.data().email===w.email)await ml.delete()}
+          ubah.push(w.nama+': '+w.idpj+' → '+baru);w.idpj=baru}
+        for(var ref in info.kontak)if(info.kontak[ref]!==baru)await db.collection('kontak').doc(ref.replace('/','_')).set({idpj:baru},{merge:true});
+      }catch(e){gagal.push((w.nama||w.id)+': '+e.message)}}
     for(var j=0;j<P.length;j++){var v=P[j],id=kunciId(v.idpj);if(v.stafId===v.id||v.status==='Nonaktif'||!id||!v.email)continue;
       try{await db.collection('loginPresensi').doc(id).set({email:v.email});ok++}catch(e){gagal.push((v.nama||v.id)+': '+e.message)}}
-    buka('<h2>✅ Selesai</h2><p class="m">'+ok+' akun presensi siap login dengan ID Pegawai, '+sinkron+' nama/jabatan diperbarui'+(gagal.length?', '+gagal.length+' gagal':'')+'.</p>'+(gagal.length?'<p class="e" style="white-space:pre-wrap">'+esc(gagal.join('\n'))+'</p>':'')+'<div style="text-align:right"><button class="i" id="sd" title="Selesai" aria-label="Selesai">✔</button></div>');
+    buka('<h2>✅ Selesai</h2><p class="m">'+ok+' akun presensi siap login dengan ID Pegawai, '+sinkron+' nama/jabatan diperbarui, '+ubah.length+' ID disamakan'+(gagal.length?', '+gagal.length+' perlu dicek':'')+'.</p>'+(ubah.length?'<p class="m">Beri tahu pemilik ID baru berikut (kata sandi tetap):</p><p style="white-space:pre-wrap">'+esc(ubah.join('\n'))+'</p>':'')+(gagal.length?'<p class="e" style="white-space:pre-wrap">'+esc(gagal.join('\n'))+'</p>':'')+'<div style="text-align:right"><button class="i" id="sd" title="Selesai" aria-label="Selesai">✔</button></div>');
     $('sd').onclick=function(){tutup();tabAkun()};
   }catch(e){buka('<h2>Gagal</h2><p class="e">'+esc(e.message)+'</p><div style="text-align:right"><button class="g i" data-a="tutup" title="Tutup" aria-label="Tutup">✖️</button></div>')}
 };
