@@ -114,7 +114,7 @@
       if (r !== 'ortu' || !cloud) return r;
       try {
         var d = await fs.collection('staf').doc(au.currentUser.uid).get();
-        if (d.exists && d.data().status !== 'Nonaktif') { var p = d.data().peran; if (p === 'Direktur' || p === 'Kepala') return 'kepala'; if (p === 'Pengajar') return 'pengajar'; if (p === 'Pengurus') return null; /* pengurus masuk setelah diaktifkan sebagai admin */ }
+        if (d.exists && d.data().status !== 'Nonaktif') { var p = d.data().peran; if (p === 'Direktur' || p === 'Kepala') return 'kepala'; if (p === 'Pengajar') return 'pengajar'; if (p === 'Sekretaris') return 'sekretaris'; if (p === 'Bendahara') return 'bendahara'; if (p === 'Pengurus') return null; /* pengurus masuk setelah diaktifkan sebagai admin */ }
       } catch (e) {}
       return 'ortu';
     },
