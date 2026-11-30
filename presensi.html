@@ -80,6 +80,13 @@ button{font:inherit;border:0;cursor:pointer;color:inherit}input,select,textarea{
  .sl,.sm,.us{display:none}.mi{flex-direction:column;gap:2px;padding:8px 4px;font-size:11px;text-align:center;margin:0;flex:1;border-radius:14px}.mi i{font-size:20px}
  .mu{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.14);border-radius:99px;padding:6px 8px 6px 6px}.mu .av{width:38px;height:38px;font-size:15px}.mu b{font-size:13px;display:block;max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mu small{font-size:11px;opacity:.8}.mu button{background:rgba(255,92,80,.3);border-radius:50%;width:36px;height:36px;font-size:16px}
  .gp{grid-template-columns:1fr}.mh h1{font-size:28px}}
+/* panel nama di kanan atas (layar lebar) */
+@media(min-width:981px){
+ .us{display:none}
+ .mu{display:flex;align-items:center;gap:12px;max-width:460px;margin-left:auto;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.22);border-radius:22px;padding:10px 12px}
+ .mu>div{min-width:0}.mu b{display:block;font-size:15px;line-height:1.25;overflow-wrap:anywhere}.mu small{opacity:.8}
+ .mu button{flex-shrink:0;width:42px;height:42px;border-radius:50%;background:rgba(255,92,80,.3);border:1px solid rgba(255,120,110,.5)}
+}
 </style></head><body>
 <div id="bg"><div class="pat"></div><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div><div id="pts"></div></div>
 
