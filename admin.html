@@ -754,7 +754,7 @@ function foto(inp,hid,pid,max,q){
   var f=inp.files[0];if(!f)return;var r=new FileReader();
   r.onload=function(){var im=new Image();im.onload=function(){
     var k=Math.min(1,max/Math.max(im.width,im.height)),cv=document.createElement('canvas');cv.width=Math.round(im.width*k);cv.height=Math.round(im.height*k);
-    var cx=cv.getContext('2d');cx.fillStyle='#fff';cx.fillRect(0,0,cv.width,cv.height);cx.drawImage(im,0,0,cv.width,cv.height);var u=cv.toDataURL('image/jpeg',q),qq=q;while(u.length>700000&&qq>.35){qq-=.1;u=cv.toDataURL('image/jpeg',qq)}if(u.length>900000){alert('Foto terlalu besar. Pilih foto yang lebih kecil.');return}
+    var cx=cv.getContext('2d');cx.fillStyle='#fff';cx.fillRect(0,0,cv.width,cv.height);cx.drawImage(im,0,0,cv.width,cv.height);var u=cv.toDataURL('image/jpeg',q),qq=q;var lim=ROLE==='admin'?700000:190000,tr=0;while(u.length>lim&&tr++<10){if(qq>.45){qq-=.1}else{cv.width=Math.round(cv.width*.85);cv.height=Math.round(cv.height*.85);cx.fillStyle='#fff';cx.fillRect(0,0,cv.width,cv.height);cx.drawImage(im,0,0,cv.width,cv.height)}u=cv.toDataURL('image/jpeg',qq)}if(u.length>(ROLE==='admin'?900000:200000)){alert('Foto terlalu besar. Pilih foto yang lebih kecil.');return}
     $(hid).value=u;$(pid).src=u;$(pid).style.display='block'};im.onerror=function(){alert('File bukan gambar yang valid. Gunakan JPG atau PNG (foto HEIC dari iPhone: ubah dulu ke JPG).')};im.src=r.result};
   r.readAsDataURL(f);
 }
@@ -985,7 +985,7 @@ function stafForm(id,isi){
   };
 }
 function stafKredensial(r,pw){
-  var link=new URL('admin.html',location.href).href,teks='Assalamu\'alaikum '+r.nama+'. Akun '+r.peran+' Rumah Quran dan Literasi Daarul Fikr sudah dibuat.\nEmail: '+r.email+'\nPassword sementara: '+pw+'\nMasuk di: '+link+'\nMohon segera ganti password setelah masuk.';
+  var link=new URL('masuk.html',location.href).href,teks='Assalamu\'alaikum '+r.nama+'. Akun '+r.peran+' Rumah Quran dan Literasi Daarul Fikr sudah dibuat.\nEmail: '+r.email+'\nPassword sementara: '+pw+'\nMasuk di: '+link+'\nMohon segera ganti password setelah masuk.';
   var hp=String(r.hp||'').replace(/\D/g,'').replace(/^0/,'62');
   open_('<h3 style="color:var(--ht)">✅ Akun berhasil dibuat</h3>'+(pw?'<p class="sub" style="text-align:left;margin-top:4px">Catat atau kirim sekarang. Password ini tidak ditampilkan lagi setelah jendela ditutup.</p><div class="cred"><b>'+esc(r.nama)+'</b> ('+esc(r.peran)+')<br>Email: <b>'+esc(r.email)+'</b><br>Password: <b>'+esc(pw)+'</b></div><div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end"><button class="btn g" id="kc">Salin</button><a class="btn e" target="_blank" rel="noopener" style="text-decoration:none" href="https://wa.me/'+esc(hp)+'?text='+encodeURIComponent(teks)+'">Kirim lewat WhatsApp</a><button class="btn" onclick="closeM()">Selesai</button></div>':'<p class="sub" style="text-align:left;margin:8px 0">Data tersimpan (mode demo, tanpa akun login).</p><div style="text-align:right"><button class="btn" onclick="closeM()">Selesai</button></div>'));
   if($('kc'))$('kc').onclick=function(){(navigator.clipboard?navigator.clipboard.writeText(teks):Promise.reject()).then(function(){toast('Disalin')},function(){toast('Salin manual dari kotak di atas')})};
@@ -1581,7 +1581,7 @@ async function peranAkun(){
     var u=firebase.auth().currentUser;
     if(u){var d=await firebase.firestore().collection('staf').doc(u.uid).get();
       if(d.exists&&d.data().status!=='Nonaktif'){var pr=d.data().peran,rl=(['Direktur','Kepala'].indexOf(pr)>=0)?'kepala':pr==='Sekretaris'?'sekretaris':pr==='Bendahara'?'bendahara':'';if(rl){ME=Object.assign({id:u.uid},d.data());return rl}}}
-  }catch(e){}
+  }catch(e){window.__peranErr=e;console.warn('peranAkun: gagal membaca data staf',e)}
   return r;
 }
 function resolveWho(){
@@ -2024,7 +2024,7 @@ async function genAkunTab(fokus){
   };
 }
 function genAkunHasil(H){
-  var link=new URL('admin.html',location.href).href,ok=H.filter(function(h){return h.ok}),gagal=H.length-ok.length;
+  var link=new URL('masuk.html',location.href).href,ok=H.filter(function(h){return h.ok}),gagal=H.length-ok.length;
   var tk=function(r,pw){return'Assalamu\'alaikum '+r.nama+'. Akun '+r.peran+' Rumah Quran dan Literasi Daarul Fikr sudah dibuat.\nEmail: '+r.email+(pw?'\nPassword sementara: '+pw:'')+'\nMasuk di: '+link+'\nMohon segera ganti password setelah masuk.'};
   var semua=ok.map(function(h){return h.r.nama+' ('+h.r.peran+')\nEmail: '+h.r.email+(DB.cloud?'\nPassword: '+h.pw:'')}).join('\n\n')+'\n\nMasuk di: '+link;
   open_('<h3 style="color:var(--ht)">✅ '+ok.length+' akun dibuat'+(gagal?', '+gagal+' gagal':'')+'</h3>'+(DB.cloud?'<p class="sub" style="text-align:left;margin:4px 0 10px">Catat atau kirim sekarang. Password tidak ditampilkan lagi setelah jendela ditutup.</p>':'<p class="sub" style="text-align:left;margin:4px 0 10px">Mode demo: data tersimpan tanpa akun login.</p>')
@@ -2133,7 +2133,7 @@ $('mode').textContent=DB.cloud?'':'Mode demo (belum terhubung Firebase). Login a
 loadLogo();
 DB.onAuth(async function(ok){
   if(!ok||!$('app').classList.contains('hide'))return;
-  try{var r=await peranAkun();if(['admin','kepala','sekretaris','bendahara'].indexOf(r)>=0){ROLE=r;start()}else{await DB.logout();$('le').innerHTML='Akun ini bukan admin, direktur, sekretaris, atau bendahara. <a href="ortu.html" style="color:var(--h);font-weight:700">Buka Portal Orang Tua →</a>'}}
+  try{var r=await peranAkun();if(['admin','kepala','sekretaris','bendahara'].indexOf(r)>=0){ROLE=r;start()}else{var pe=window.__peranErr;await DB.logout();$('le').innerHTML=(pe&&(pe.code==='permission-denied'||/permission/i.test(pe.message||''))?'Akun terbaca, tetapi Firestore menolak membaca data akun staf (aturan keamanan). Hubungi admin. ':'')+'Akun ini bukan admin, direktur, sekretaris, atau bendahara. <a href="ortu.html" style="color:var(--h);font-weight:700">Buka Portal Orang Tua →</a>'}}
   catch(e){$('le').textContent=DB.err(e)}
 });
 </script>
