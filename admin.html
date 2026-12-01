@@ -351,7 +351,7 @@ body.imp-on{--ih:44px}body.imp-on #side{top:44px;height:calc(100vh - 44px)}body.
     <div class="sfoot">
       <span id="lm" class="b" style="margin:0 12px 8px;width:max-content;color:#26332d"></span>
       <a href="index.html" target="_blank">🌐 Lihat website</a>
-      <button id="bk">⬇ Backup data</button><button id="rs">⬆ Restore data</button><button id="pw">🔑 Ganti password</button>
+      <button id="bk">⬇ Backup data</button><button id="rs">⬆ Restore data</button><button id="rqs" class="hide">🔔 Permintaan password <b id="rqn"></b></button><button id="pw">🔑 Ganti password</button>
       <button id="out" class="red">⎋ Keluar</button>
     </div>
   </aside>
@@ -1106,11 +1106,36 @@ $('file').onchange=function(e){var f=e.target.files[0];if(!f)return;var r=new Fi
   r.onload=async function(){try{var o=JSON.parse(r.result);if(!confirm('Gabungkan data backup ke sistem? (data dengan ID sama akan ditimpa)'))return;
     for(var c in T)if(!T[c].x)for(var x of(o[c]||[])){var id=x.id;delete x.id;await DB.set(c,id,x)}alert('Restore selesai.');go(cur)}catch(x){alert('File backup tidak valid.')}};r.readAsText(f);e.target.value=''};
 $('pw').onclick=function(){
-  open_('<h3 style="margin-bottom:8px;color:var(--ht)">Ganti Password</h3><form id="pf">'+(DB.cloud?'':'<label>Username<input name="u" placeholder="admin"></label>')+(DB.cloud?'':'<label style="margin-top:10px">Password lama<input name="o" type="password" required></label>')
+  open_('<h3 style="margin-bottom:8px;color:var(--ht)">Ganti Password</h3><form id="pf">'+(DB.cloud?'':'<label>Username<input name="u" placeholder="admin"></label>')+'<label style="margin-top:10px">Password lama<input name="o" type="password" required autocomplete="current-password"></label><p style="font-size:12px;color:#5d6b63;margin-top:4px">Lupa password lama? Keluar, lalu klik <b>Lupa password</b> di halaman masuk. Admin akan menerbitkan password baru.</p>'
    +'<label style="margin-top:10px">Password baru (min. 8 karakter)<input name="n" type="password" minlength="8" required></label><div class="err" id="pe"></div><div style="text-align:right"><button type="button" class="btn g" onclick="closeM()">Batal</button> <button class="btn ic" title="Simpan" aria-label="Simpan">💾</button></div></form>');
   $('pf').onsubmit=async function(e){e.preventDefault();var f=e.target;try{await DB.ganti(f.o&&f.o.value,f.n.value,f.u&&f.u.value.trim());closeM();alert('Password diperbarui.')}catch(er){$('pe').textContent=DB.err(er)}};
 };
 document.addEventListener('keydown',function(e){if(e.key==='Escape')closeM()});
+/* ===== Permintaan lupa password: admin menerbitkan password baru ===== */
+function pwAcak(){var A='abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789',b=crypto.getRandomValues(new Uint8Array(10)),s='';for(var i=0;i<10;i++)s+=A[b[i]%A.length];return s}
+async function rqMuat(){try{var L=await DB.list('resetsandi');L.sort(function(x,y){return(x.tgl||'')<(y.tgl||'')?1:-1});return L}catch(e){return[]}}
+async function rqBadge(){if(ROLE!=='admin'||!DB.cloud)return;$('rqs').classList.remove('hide');var L=await rqMuat();$('rqn').textContent=L.length?'('+L.length+')':''}
+async function rqBuka(){
+  var L=await rqMuat();
+  open_('<h3 style="margin-bottom:8px;color:var(--ht)">Permintaan Password Baru</h3>'+(L.length?'<div style="display:grid;gap:8px">'+L.map(function(x){return'<div style="border:1px solid #dfe6e0;border-radius:10px;padding:10px"><b>'+esc(x.email)+'</b><br><small>WA: '+esc(x.hp||'-')+' · '+esc((x.tgl||'').slice(0,10))+'</small><div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap"><button class="btn" onclick="rqTerbit(\''+x.id+'\')">Terbitkan password</button><button class="btn g" onclick="rqHapus(\''+x.id+'\')">Hapus</button></div></div>'}).join('')+'</div>':'<p>Tidak ada permintaan.</p>')+'<div style="text-align:right;margin-top:10px"><button class="btn g" onclick="closeM()">Tutup</button></div>');
+}
+async function rqHapus(id){try{await DB.del('resetsandi',id)}catch(e){}rqBadge();rqBuka()}
+async function rqTerbit(id){
+  var L=await rqMuat(),x=L.filter(function(q){return q.id===id})[0];if(!x)return;
+  var pw=pwAcak();
+  try{
+    if(!(window.firebase&&firebase.functions))throw{code:'functions/not-found'};
+    await firebase.app().functions().httpsCallable('ubahPassword')({email:x.email,password:pw});
+  }catch(e){
+    if(e&&(e.code==='functions/not-found'||e.code==='functions/internal'||e.code==='functions/unavailable'))alert('Fungsi ubahPassword belum aktif di Firebase (perlu paket Blaze), jadi password belum bisa diterbitkan dari sini.');
+    else alert('Gagal: '+((e&&e.message)||e));
+    return;
+  }
+  prompt('Password baru untuk '+x.email+' (salin lalu kirim ke WA '+(x.hp||'pemilik akun')+'; tidak ditampilkan lagi). Minta pemilik segera menggantinya:',pw);
+  await rqHapus(id);
+}
+$('rqs').onclick=rqBuka;
+
 $('m').onclick=function(e){if(e.target===$('m'))closeM()};
 $('out').onclick=async function(){await DB.logout();location.reload()};
 $('lf').onsubmit=async function(e){e.preventDefault();$('le').textContent='';
@@ -1129,7 +1154,7 @@ async function start(){
   $('nav').innerHTML=NG.map(function(g){return'<div class="ng">'+g[0]+'</div>'+g[1].map(function(k){return'<button data-c="'+k+'"><i>'+(IC[k]||'•')+'</i>'+(k==='dash'?'Dashboard':T[k].t)+'</button>'}).join('')}).join('');
   document.querySelectorAll('#nav button').forEach(function(b,i){b.style.animation='slideR .4s ease '+(i*40)+'ms backwards'});
   $('nav').onclick=function(e){var b=e.target.closest('button');if(b&&b.dataset.c)go(b.dataset.c)};$('mb').onclick=function(){$('side').classList.toggle('open')};
-  $('clk').textContent=new Date().toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'});go(awalPeran());sinkAkun();partikel();fxInit();tkrRender();setInterval(tkrRender,60000);cekBaru();setInterval(cekBaru,90000);document.addEventListener('visibilitychange',cekBaru);
+  $('clk').textContent=new Date().toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'});go(awalPeran());sinkAkun();partikel();fxInit();tkrRender();setInterval(tkrRender,60000);cekBaru();setInterval(cekBaru,90000);rqBadge();document.addEventListener('visibilitychange',cekBaru);
 }
 /* ===== v2: peran Direktur, nama akun, latar interaktif, menu pengumuman ===== */
 var ME=null;
@@ -1536,10 +1561,10 @@ async function profilTab(edit){
    +'<label>Jabatan<input id="prj" value="'+esc(WHO.jab||'')+'"'+(kunciNama?' readonly style="background:#f0f3f1"':'')+'></label>'
    +'<div class="f">'+profBar()+'</div>'+profPanels(isian.map(function(f){return[PROF_TAB[f[0]]||0,bidang(f)]}),'e')
    +(kunciNama?'<p class="f sub" style="text-align:left">Nama dan jabatan diubah oleh admin lewat Manajemen Akun. Tanda <span style="color:#c0392b">*</span> wajib diisi. Berkas yang diunggah baru tersimpan setelah menekan Simpan.</p>':'<p class="f sub" style="text-align:left">Tanda <span style="color:#c0392b">*</span> wajib diisi. Berkas yang diunggah baru tersimpan setelah menekan Simpan.</p>')
-   +'<div class="err f" id="pre"></div><div class="f" style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap">'+(DB.cloud?'<button type="button" class="btn g" id="prr">Kirim email ganti password</button>':'')+'<button type="button" class="btn g" onclick="profilTab()">Batal</button> <button class="btn ic" id="prs" title="Simpan" aria-label="Simpan">💾</button></div></form></div>';
+   +'<div class="err f" id="pre"></div><div class="f" style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap">'+(DB.cloud?'<button type="button" class="btn g" id="prr">Minta admin terbitkan password baru</button>':'')+'<button type="button" class="btn g" onclick="profilTab()">Batal</button> <button class="btn ic" id="prs" title="Simpan" aria-label="Simpan">💾</button></div></form></div>';
   isian.forEach(function(f){var w=f[2]==='list'?UL.listWidget(f[0],bio[f[0]]):f[2]==='sert'?UL.fileWidget(f[0],bio[f[0]]):null;if(w){W[f[0]]=w;$('me_'+f[0]).appendChild(w.node)}});
   var __sd=false;$('pr2').addEventListener('invalid',function(e){if(__sd)return;__sd=true;setTimeout(function(){__sd=false},0);var p=e.target.closest('[id^=pt]');if(p&&/^pt\d$/.test(p.id))profTab(+p.id.slice(2))},true);
-  if($('prr'))$('prr').onclick=async function(){try{var em2=firebase.auth().currentUser.email;await firebase.auth().sendPasswordResetEmail(em2);toast('Email dikirim ke '+em2)}catch(e){$('pre').textContent=DB.err(e)}};
+  if($('prr'))$('prr').onclick=async function(){try{var em2=firebase.auth().currentUser.email;await DB.reset(em2,(ME&&ME.hp)||'');toast('Permintaan dikirim ke admin')}catch(e){$('pre').textContent=DB.err(e)}};
   $('pr2').onsubmit=async function(e){
     e.preventDefault();$('prs').disabled=true;$('pre').textContent='';
     var d={};isian.forEach(function(f){if(f[2]==='auto'||W[f[0]])return;d[f[0]]=e.target.elements[f[0]].value.trim()});
