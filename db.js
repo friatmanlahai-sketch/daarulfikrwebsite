@@ -12,6 +12,7 @@
     var h = 5381; for (var i = 0; i < t.length; i++) h = ((h << 5) + h + t.charCodeAt(i)) | 0; return 'x' + h;
   }
   window.DB = {
+    versi: '20261201c',
     cloud: cloud,
     list: async function (c) {
       if (cloud) { var s = await fs.collection(c).get(); return s.docs.map(function (d) { var o = d.data(); o.id = d.id; return o; }); }
