@@ -150,7 +150,7 @@ body.guest .card{box-shadow:0 30px 70px rgba(0,0,0,.4);border-top:5px solid var(
     <h3 style="margin-top:22px;font-size:1.15rem">Permintaan saya</h3><div id="tlist"></div></div></div>
   <div id="v-profil" hidden><div class="card"><h2>Profil</h2>
     <form id="fp" class="grid2"><label class="f">Email<input id="p-email" disabled></label><label>Nama lengkap<input id="p-nama" required></label><label>No. WhatsApp<input id="p-hp" type="tel" required></label><label>Hubungan dengan anak<select id="p-hubungan"><option value="">Pilih</option><option>Ayah</option><option>Ibu</option><option>Wali</option></select></label><label>Jenis kelamin<select id="p-jk"><option value="">Pilih</option><option>Laki-laki</option><option>Perempuan</option></select></label><label>Tempat lahir<input id="p-tempat" maxlength="90"></label><label>Tanggal lahir<input id="p-lahir" type="date"></label><label>Pendidikan terakhir<input id="p-pendidikan" maxlength="90"></label><label>Pekerjaan<input id="p-pekerjaan" maxlength="90"></label><label class="f">Alamat<textarea id="p-alamat" rows="2" maxlength="290"></textarea></label><label class="f">Foto profil<input id="p-foto" type="file" accept="image/*"><img id="p-fp" alt="Foto profil" hidden style="width:84px;height:84px;border-radius:50%;object-fit:cover;margin-top:8px"></label>
-    <div class="f err" id="perr"></div><div class="f" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button class="btn">Simpan</button><button type="button" class="btn o" id="rst">Kirim tautan ganti password ke email</button></div></form></div></div>
+    <div class="f err" id="perr"></div><div class="f" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button class="btn">Simpan</button><button type="button" class="btn o" id="rst">Minta admin ganti password ke email</button></div></form></div></div>
 </section>
 </main>
 <div class="mod" id="m" hidden><div class="mc" id="mc"></div></div>
@@ -186,7 +186,7 @@ $('fr').onsubmit=async function(e){e.preventDefault();$('rerr').textContent='';
   var b=e.target.querySelector('button');b.disabled=true;
   try{await DB.ortuDaftar($('re').value,$('rp').value,$('rn').value.trim(),$('rh').value.trim());booted=false;await boot();toast('Akun berhasil dibuat')}catch(er){$('rerr').textContent=DB.err(er)}b.disabled=false};
 $('lupa').onclick=async function(e){e.preventDefault();var m=$('le').value.trim();if(!m){$('lerr').textContent='Isi email Anda dulu, lalu klik Lupa password.';return}
-  try{await DB.reset(m);$('lerr').className='err ok';$('lerr').textContent='Tautan ganti password dikirim ke email Anda.'}catch(er){$('lerr').className='err';$('lerr').textContent=DB.err(er)}};
+  try{var hp=prompt('Nomor WhatsApp Anda (agar admin bisa mengirim password baru):','')||'';await DB.reset(m,hp);$('lerr').className='err ok';$('lerr').textContent='Permintaan terkirim ke admin. Admin akan menerbitkan password baru dan menghubungi Anda.'}catch(er){$('lerr').className='err';$('lerr').textContent=DB.err(er)}};
 $('out').onclick=async function(){await DB.logout();location.reload()};
 
 async function boot(){
@@ -282,7 +282,7 @@ var BIO=['hubungan','jk','tempat','lahir','pendidikan','pekerjaan','alamat'];
 function tampilFoto(){var i=$('p-fp');i.hidden=!ME.foto;if(ME.foto)i.src=ME.foto}
 $('fp').onsubmit=async function(e){e.preventDefault();$('perr').className='f err';$('perr').textContent='';
   try{var d={nama:$('p-nama').value.trim(),hp:$('p-hp').value.trim()};BIO.forEach(function(k){d[k]=$('p-'+k).value.trim()});var fl=$('p-foto').files[0];if(fl)d.foto=await DB.fotoFile(fl,400,.8);await DB.simpanProfil(d);Object.assign(ME,d);$('p-foto').value='';tampilFoto();$('who').textContent=ME.nama;toast('Profil disimpan')}catch(er){$('perr').textContent=DB.err(er)}};
-$('rst').onclick=async function(){try{await DB.reset(ME.email);toast('Tautan dikirim ke '+ME.email)}catch(er){$('perr').textContent=DB.err(er)}};
+$('rst').onclick=async function(){try{await DB.reset(ME.email,ME.hp||'');toast('Permintaan dikirim ke admin')}catch(er){$('perr').textContent=DB.err(er)}};
 
 /* ---------- cetak ---------- */
 function ready(w){var im=[].slice.call(w.document.images),n=im.length,d=false;function f(){if(d)return;d=true;w.focus();w.print()}
