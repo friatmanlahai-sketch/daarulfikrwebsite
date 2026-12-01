@@ -1605,7 +1605,7 @@ async function peranAkun(){
   try{
     var u=firebase.auth().currentUser;
     if(u){var d=await firebase.firestore().collection('staf').doc(u.uid).get();
-      if(d.exists&&d.data().status!=='Nonaktif'){var pr=d.data().peran,rl=(['Direktur','Kepala'].indexOf(pr)>=0)?'kepala':pr==='Sekretaris'?'sekretaris':pr==='Bendahara'?'bendahara':'';if(rl){ME=Object.assign({id:u.uid},d.data());return rl}}}
+      if(d.exists&&d.data().status!=='Nonaktif'){var pr=String(d.data().peran||'').trim().toLowerCase(),rl=(pr==='direktur'||pr==='kepala')?'kepala':/^sekret/.test(pr)?'sekretaris':pr==='bendahara'?'bendahara':'';if(rl){ME=Object.assign({id:u.uid},d.data());return rl}}}
   }catch(e){window.__peranErr=e;console.warn('peranAkun: gagal membaca data staf',e)}
   return r;
 }
