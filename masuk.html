@@ -66,13 +66,14 @@ html body>#tick.solo{position:fixed;top:0;left:0;right:0}
   <div class="demo" id="demo" hidden>Mode demo (belum terhubung Firebase). Admin: <b>admin</b> / <b>admin123</b>.</div>
   <p class="ft">Pegawai atau pengajar? <a href="presensi.html">Masuk Portal Presensi</a></p>
   <p class="ft"><a href="index.html">← Kembali ke website</a></p>
+  <p class="ft" id="vers" style="color:#8a948d;font-size:.74rem"></p>
 </main>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="firebase-config.js"></script>
-<script src="db.js"></script>
-<script src="portal-guard.js"></script>
+<script src="db.js?v=20261201c"></script>
+<script src="portal-guard.js?v=20261201c"></script>
 <script>
 (function(){
 var $=function(i){return document.getElementById(i)};
@@ -87,6 +88,7 @@ function tab(d){$('tm').classList.toggle('on',!d);$('td').classList.toggle('on',
 $('tm').onclick=function(){tab(false)};$('td').onclick=function(){tab(true)};
 if(location.hash==='#daftar')tab(true);
 if(window.DB&&!DB.cloud)$('demo').hidden=false;
+$('vers').textContent='Versi sistem: '+((window.DB&&DB.versi)||'LAMA (db.js belum diperbarui)')+' · halaman: 20261201c';
 $('fl').onsubmit=async function(e){e.preventDefault();$('lerr').className='err';$('lerr').textContent='';var b=e.target.querySelector('button');b.disabled=true;
   try{var r=await DB.masuk($('le').value.trim(),$('lp').value);if(!r||r==='none'){var se=window.__stafErr;try{await DB.logout()}catch(_){}if(se)throw new Error('Data akun staf tidak bisa dibaca ('+(se.code||'error')+'). Aturan keamanan Firestore (Rules) kemungkinan belum di-Publish.');throw new Error('Akun ini tidak terdaftar sebagai orang tua atau staf, atau sudah dinonaktifkan. Hubungi admin.')}location.replace(tujuan(r))}
   catch(er){$('lerr').textContent=DB.err?DB.err(er):er.message;b.disabled=false}};
