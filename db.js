@@ -121,15 +121,19 @@
       if (cloud) {
         try {
           var s0 = await fs.collection('staf').doc(au.currentUser.uid).get();
-          if (s0.exists && s0.data().status !== 'Nonaktif') { var p0 = s0.data().peran; if (p0 === 'Direktur' || p0 === 'Kepala') return 'kepala'; if (p0 === 'Sekretaris') return 'sekretaris'; if (p0 === 'Bendahara') return 'bendahara'; }
-        } catch (e) {}
+          if (s0.exists && s0.data().status !== 'Nonaktif') { var p0 = String(s0.data().peran || '').trim().toLowerCase(); if (p0 === 'direktur' || p0 === 'kepala') return 'kepala'; if (/^sekret/.test(p0)) return 'sekretaris'; if (p0 === 'bendahara') return 'bendahara'; }
+          window.__stafAda = s0.exists;
+        } catch (e) { window.__stafErr = e; }
       }
       var r = await this.role();
       if (r !== 'ortu' || !cloud) return r;
       try {
         var d = await fs.collection('staf').doc(au.currentUser.uid).get();
-        if (d.exists && d.data().status !== 'Nonaktif') { var p = d.data().peran; if (p === 'Direktur' || p === 'Kepala') return 'kepala'; if (p === 'Pengajar') return 'pengajar'; if (p === 'Sekretaris') return 'sekretaris'; if (p === 'Bendahara') return 'bendahara'; if (p === 'Pengurus') return null; /* pengurus masuk setelah diaktifkan sebagai admin */ }
+        if (d.exists && d.data().status !== 'Nonaktif') { var p = String(d.data().peran || '').trim(); if (/^(direktur|kepala)$/i.test(p)) return 'kepala'; if (/^pengajar$/i.test(p)) return 'pengajar'; if (/^sekret/i.test(p)) return 'sekretaris'; if (/^bendahara$/i.test(p)) return 'bendahara'; if (p === 'Pengurus') return null; /* pengurus masuk setelah diaktifkan sebagai admin */ }
       } catch (e) {}
+      /* Portal orang tua hanya untuk akun yang terdaftar sebagai orang tua (ada dokumen ortu/{uid}). */
+      try { var od = await fs.collection('ortu').doc(au.currentUser.uid).get(); if (!od.exists) return null; }
+      catch (e) { return null; }
       return 'ortu';
     },
     masuk: async function (u, p) {
