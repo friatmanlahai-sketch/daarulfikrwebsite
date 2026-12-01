@@ -59,7 +59,15 @@
       if (cloud) { if (au) au.onAuthStateChanged(function (u) { cb(!!u); }); else cb(false); } else cb(sessionStorage.getItem('df_auth') === '1');
     },
     ganti: async function (o, n, u) {
-      if (cloud) { if (!au || !au.currentUser) throw new Error('Silakan login ulang.'); await au.currentUser.updatePassword(n); return; }
+      if (cloud) {
+        if (!au || !au.currentUser) throw new Error('Silakan login ulang.');
+        if (!o) throw new Error('Isi password lama. Kalau lupa, klik Lupa password di halaman masuk.');
+        if (!n || n.length < 8) throw new Error('Password baru minimal 8 karakter.');
+        var cu = au.currentUser;
+        if (o) { try { await cu.reauthenticateWithCredential(firebase.auth.EmailAuthProvider.credential(cu.email, o)); } catch (e) { throw new Error('Password lama salah.'); } }
+        try { await cu.updatePassword(n); } catch (e) { if (/requires-recent-login/.test(e.code || '')) throw new Error('Isi password lama dengan benar, atau keluar lalu masuk lagi sebelum mengganti password.'); throw e; }
+        return;
+      }
       var a = JSON.parse(localStorage.getItem(P + 'admin') || 'null') || { u: 'admin', h: await sha('admin123') };
       if ((await sha(o)) !== a.h) throw new Error('Password lama salah.');
       localStorage.setItem(P + 'admin', JSON.stringify({ u: u || a.u, h: await sha(n) }));
@@ -147,9 +155,14 @@
       return lget('ortu').filter(function (x) { return x.id === id; })[0] || { id: id };
     },
     simpanProfil: async function (o) { return this.set('ortu', this.uid(), o); },
-    reset: async function (email) {
-      if (!cloud || !au) throw new Error('Reset password lewat email hanya tersedia di mode online.');
-      await au.sendPasswordResetEmail(email.trim());
+    /* Lupa password: permintaan dikirim ke admin, admin yang menerbitkan password baru. */
+    reset: async function (email, hp) {
+      if (!cloud) throw new Error('Permintaan password hanya tersedia di mode online.');
+      email = (email || '').trim().toLowerCase();
+      if (!/^[^@\s]+@[^@\s]+$/.test(email) || email.length > 120) throw new Error('Isi email dengan benar.');
+      var id = email.replace(/[^a-z0-9@_-]/g, '_').slice(0, 140);
+      try { await fs.collection('resetsandi').doc(id).set({ email: email, hp: (hp || '').trim().slice(0, 20), status: 'Menunggu', tgl: new Date().toISOString() }); }
+      catch (e) { if (/permission-denied/.test(e.code || '')) throw new Error('Permintaan untuk email ini masih menunggu admin. Hubungi admin lewat WhatsApp.'); throw e; }
     },
     anak: async function () { return this.query('santri', 'ortuUid', this.uid()); },
     izin: async function (sid, snama, tanggal, ket, catatan) { return this.add('absensi', { tanggal: tanggal, sid: sid, snama: snama, ket: ket, catatan: catatan || '', oleh: 'Orang tua' }); },
