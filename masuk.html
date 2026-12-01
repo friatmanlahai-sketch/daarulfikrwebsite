@@ -96,7 +96,7 @@ $('fr').onsubmit=async function(e){e.preventDefault();$('rerr').textContent='';
   try{await DB.ortuDaftar($('re').value,$('rp').value,$('rn').value.trim(),$('rh').value.trim());location.replace('ortu.html')}
   catch(er){$('rerr').textContent=DB.err?DB.err(er):er.message;b.disabled=false}};
 $('lupa').onclick=async function(e){e.preventDefault();var m=$('le').value.trim();if(!m){$('lerr').textContent='Isi email Anda dulu, lalu klik Lupa password.';return}
-  try{await DB.reset(m);$('lerr').className='err ok';$('lerr').textContent='Tautan ganti password dikirim ke email Anda.'}catch(er){$('lerr').className='err';$('lerr').textContent=DB.err?DB.err(er):er.message}};
+  try{var hp=prompt('Nomor WhatsApp Anda (agar admin bisa mengirim password baru):','')||'';await DB.reset(m,hp);$('lerr').className='err ok';$('lerr').textContent='Permintaan terkirim ke admin. Admin akan menerbitkan password baru dan menghubungi Anda.'}catch(er){$('lerr').className='err';$('lerr').textContent=DB.err?DB.err(er):er.message}};
 /* sudah login? langsung arahkan */
 (async function(){try{var r=await DB.peran();if(r)location.replace(tujuan(r))}catch(e){}})();
 })();
