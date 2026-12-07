@@ -1710,24 +1710,28 @@ T.buatsurat={t:'Buat Surat Otomatis',x:1,f:[],c:[]};
 /* ===== Pembuat Surat Otomatis: kop & tata letak mengikuti tata naskah dinas (A4, Times New Roman 12 pt, margin kiri 3 cm) ===== */
 var LEMBAGA='Rumah Quran dan Literasi Daarul Fikr',SB=null,SB_T=0;
 var SURAT_TPL={
- undangan:{n:'Surat Undangan',lay:'biasa',jenis:'Surat Keluar',perihal:'Undangan',pembuka:'Sehubungan dengan akan dilaksanakannya kegiatan di {lembaga}, dengan hormat kami mengundang Bapak/Ibu/Saudara untuk hadir pada:',rincian:'Hari/Tanggal: \nWaktu: \nTempat: \nAcara: ',isi:'Mengingat pentingnya acara tersebut, kami mengharapkan kehadiran Bapak/Ibu/Saudara tepat pada waktunya.\n\nDemikian undangan ini kami sampaikan. Atas perhatian dan kehadirannya, kami ucapkan terima kasih.'},
- pemberitahuan:{n:'Surat Pemberitahuan',lay:'biasa',jenis:'Surat Keluar',perihal:'Pemberitahuan',pembuka:'Melalui surat ini kami memberitahukan bahwa ...',rincian:'',isi:'Demikian pemberitahuan ini kami sampaikan. Atas perhatian dan kerja samanya, kami ucapkan terima kasih.'},
- permohonan:{n:'Surat Permohonan',lay:'biasa',jenis:'Surat Keluar',perihal:'Permohonan ...',pembuka:'Sehubungan dengan kegiatan ... yang akan dilaksanakan oleh {lembaga}, dengan hormat kami mengajukan permohonan ...',rincian:'',isi:'Besar harapan kami agar permohonan ini dapat dikabulkan. Atas perhatian dan bantuan Bapak/Ibu, kami ucapkan terima kasih.'},
- biasa:{n:'Surat Resmi Umum / Balasan',lay:'biasa',jenis:'Surat Keluar',perihal:'',pembuka:'',rincian:'',isi:''},
- tugas:{n:'Surat Tugas',lay:'naskah',jenis:'Surat Tugas',perihal:'Surat Tugas',pembuka:'Yang bertanda tangan di bawah ini, {jabatan_ttd} {lembaga}, dengan ini menugaskan kepada:',rincian:'Nama: \nJabatan: \nAlamat: ',isi:'Untuk melaksanakan tugas ... pada hari/tanggal ... bertempat di ...\n\nDemikian surat tugas ini dibuat untuk dilaksanakan dengan penuh tanggung jawab.'},
- keterangan:{n:'Surat Keterangan',lay:'naskah',jenis:'Surat Keluar',perihal:'Surat Keterangan',pembuka:'Yang bertanda tangan di bawah ini, {jabatan_ttd} {lembaga}, menerangkan bahwa:',rincian:'Nama: \nTempat/Tanggal Lahir: \nAlamat: ',isi:'Yang bersangkutan benar tercatat sebagai ... di {lembaga}.\n\nDemikian surat keterangan ini dibuat dengan sebenarnya untuk dapat dipergunakan sebagaimana mestinya.'}
+ undangan:{n:'Surat Undangan',arsip:'UM',lay:'biasa',jenis:'Surat Keluar',perihal:'Undangan',pembuka:'Sehubungan dengan akan dilaksanakannya kegiatan di {lembaga}, dengan hormat kami mengundang Bapak/Ibu/Saudara untuk hadir pada:',rincian:'Hari/Tanggal: \nWaktu: \nTempat: \nAcara: ',isi:'Mengingat pentingnya acara tersebut, kami mengharapkan kehadiran Bapak/Ibu/Saudara tepat pada waktunya.\n\nDemikian undangan ini kami sampaikan. Atas perhatian dan kehadirannya, kami ucapkan terima kasih.'},
+ pemberitahuan:{n:'Surat Pemberitahuan',arsip:'UM',lay:'biasa',jenis:'Surat Keluar',perihal:'Pemberitahuan',pembuka:'Melalui surat ini kami memberitahukan bahwa ...',rincian:'',isi:'Demikian pemberitahuan ini kami sampaikan. Atas perhatian dan kerja samanya, kami ucapkan terima kasih.'},
+ permohonan:{n:'Surat Permohonan',arsip:'UM',lay:'biasa',jenis:'Surat Keluar',perihal:'Permohonan ...',pembuka:'Sehubungan dengan kegiatan ... yang akan dilaksanakan oleh {lembaga}, dengan hormat kami mengajukan permohonan ...',rincian:'',isi:'Besar harapan kami agar permohonan ini dapat dikabulkan. Atas perhatian dan bantuan Bapak/Ibu, kami ucapkan terima kasih.'},
+ biasa:{n:'Surat Umum / Balasan',arsip:'UM',lay:'biasa',jenis:'Surat Keluar',perihal:'',pembuka:'',rincian:'',isi:''},
+ keuangan:{n:'Surat Keuangan',arsip:'KU',lay:'biasa',jenis:'Surat Keluar',perihal:'Keuangan',pembuka:'Sehubungan dengan pengelolaan keuangan {lembaga}, dengan hormat kami sampaikan hal-hal berikut:',rincian:'Keperluan: \nNominal: Rp\nPos Anggaran: \nWaktu: ',isi:'Demikian surat ini kami sampaikan. Atas perhatian dan kerja samanya, kami ucapkan terima kasih.'},
+ keputusan:{n:'Surat Keputusan (SK)',arsip:'UM',lay:'naskah',jenis:'Surat Keputusan (SK)',perihal:'Surat Keputusan Direktur tentang ...',pembuka:'DIREKTUR RUMAH QURAN DAN LITERASI DAARUL FIKR,',rincian:'Menimbang: a. bahwa ...; b. bahwa ...\nMengingat: 1. ...; 2. ...',isi:'MEMUTUSKAN\n\nMenetapkan: KEPUTUSAN DIREKTUR {lembaga} TENTANG ...\n\nKESATU: ...\n\nKEDUA: ...\n\nKETIGA: Keputusan ini mulai berlaku pada tanggal ditetapkan, dengan ketentuan apabila terdapat kekeliruan akan diperbaiki sebagaimana mestinya.'},
+ tugas:{n:'Surat Tugas',arsip:'UM',lay:'naskah',jenis:'Surat Tugas',perihal:'Surat Tugas',pembuka:'Yang bertanda tangan di bawah ini, {jabatan_ttd} {lembaga}, dengan ini menugaskan kepada:',rincian:'Nama: \nJabatan: \nAlamat: ',isi:'Untuk melaksanakan tugas ... pada hari/tanggal ... bertempat di ...\n\nDemikian surat tugas ini dibuat untuk dilaksanakan dengan penuh tanggung jawab.'},
+ keterangan:{n:'Surat Keterangan',arsip:'UM',lay:'naskah',jenis:'Surat Keluar',perihal:'Surat Keterangan',pembuka:'Yang bertanda tangan di bawah ini, {jabatan_ttd} {lembaga}, menerangkan bahwa:',rincian:'Nama: \nTempat/Tanggal Lahir: \nAlamat: ',isi:'Yang bersangkutan benar tercatat sebagai ... di {lembaga}.\n\nDemikian surat keterangan ini dibuat dengan sebenarnya untuk dapat dipergunakan sebagaimana mestinya.'}
 };
+function sbSlash(t){return String(t||'').split(/\n|,|\s\/\s/).map(function(x){return x.trim()}).filter(Boolean).join(' / ')}
+function sbFs(t,k,mx,mn){var n=Math.max(String(t||'').length,1);return Math.max(mn,Math.min(mx,Math.floor(k/n*10)/10))}
 function sbKopDefault(){
   var DEF=Object.assign({},window.SITE||{},window.SITE_DEFAULT||{}),g=function(k){return(SET&&SET[k])||DEF[k]||''};
-  return{kopInduk:'',kopNama:'RUMAH QURAN DAN LITERASI DAARUL FIKR',kopAlamat:g('alamat')||'Desa Tolondadu, Kec. Bolaang Uki, Kab. Bolaang Mongondow Selatan, Sulawesi Utara',kopKontak:[g('wa')&&'WhatsApp: '+g('wa'),g('email')&&'Email: '+g('email')].filter(Boolean).join(' | '),kopLegal:''};
+  return{kopInduk:'',kopNama:'RUMAH QURAN DAN LITERASI DAARUL FIKR',kopAlamat:sbSlash(g('alamat'))||'Desa Tolondadu / Kec. Bolaang Uki / Kab. Bolaang Mongondow Selatan / Sulawesi Utara',kopKontak:[g('wa')&&'WhatsApp: '+g('wa'),g('email')&&'Email: '+g('email')].filter(Boolean).join(' | '),kopLegal:''};
 }
 function sbAwal(){
   var t=SURAT_TPL.undangan,k=sbKopDefault(),o=null;
-  try{o=JSON.parse(localStorage.getItem('df_kop')||'null')}catch(e){}
+  try{o=JSON.parse(localStorage.getItem('df_kop2')||'null')}catch(e){}
   if(o)Object.keys(k).forEach(function(x){if(o[x]!=null)k[x]=o[x]});
-  return Object.assign({tpl:'undangan',tanggal:today(),tempat:'Tolondadu',nomor:'',sifat:'',lampiran:'-',perihal:t.perihal,tujuan:'',di:'Tempat',salam:'Islami',pembuka:t.pembuka,rincian:t.rincian,isi:t.isi,ttdPilih:'Direktur',ttdJabatan:'',ttdNama:'',nip:'',tembusan:'',editId:''},k);
+  return Object.assign({tpl:'undangan',arsip:'UM',tanggal:today(),tempat:'Tolondadu',nomor:'',sifat:'',lampiran:'-',perihal:t.perihal,tujuan:'',di:'Tempat',salam:'Islami',pembuka:t.pembuka,rincian:t.rincian,isi:t.isi,ttdPilih:'Direktur',ttdJabatan:'',ttdNama:'',nip:'',tembusan:'',editId:''},k);
 }
-function sbKopSimpan(){try{var o={};['kopInduk','kopNama','kopAlamat','kopKontak','kopLegal'].forEach(function(x){o[x]=SB[x]});localStorage.setItem('df_kop',JSON.stringify(o))}catch(e){}}
+function sbKopSimpan(){try{var o={};['kopInduk','kopNama','kopAlamat','kopKontak','kopLegal'].forEach(function(x){o[x]=SB[x]});localStorage.setItem('df_kop2',JSON.stringify(o))}catch(e){}}
 function sbTtd(p){
   if(p==='Direktur')return{ttdJabatan:'Direktur',ttdNama:kepalaDari().nama};
   if(p==='Sekretaris')return{ttdJabatan:'Sekretaris',ttdNama:namaPeran('Sekretaris')};
@@ -1748,8 +1752,8 @@ function sbCss(pv){
   return'*{box-sizing:border-box}'
    +(pv?'html{background:#fff}body{margin:0;padding:20mm 25mm 20mm 30mm;width:210mm;min-height:297mm}':'@page{size:A4;margin:20mm 25mm 20mm 30mm}body{margin:0}')
    +'body{font-family:"Times New Roman",Times,serif;font-size:12pt;line-height:1.5;color:#000;-webkit-print-color-adjust:exact;print-color-adjust:exact}'
-   +'.kop{display:flex;align-items:center;gap:4mm;padding-bottom:2mm;border-bottom:3px solid #000}.kop img,.kop .spc{width:24mm;height:24mm;object-fit:contain;flex:none}'
-   +'.kt{flex:1;text-align:center;line-height:1.25}.kt .in{font-size:12pt;font-weight:bold}.kt .kn{font-size:16pt;font-weight:bold}.kt small{display:block;font-size:10pt;line-height:1.3}'
+   +'.kop{display:flex;align-items:center;gap:3mm;padding-bottom:2mm;border-bottom:3px solid #000}.kop img{width:22mm;height:22mm;object-fit:contain;flex:none}'
+   +'.kt{flex:1;min-width:0;text-align:center;line-height:1.25}.kt .in,.kt .kn,.kt small{display:block;white-space:nowrap}.kt .in{font-weight:bold}.kt .kn{font-weight:bold}.kt small{line-height:1.3;font-style:italic}'
    +'.gr{border-top:1px solid #000;margin:1px 0 7mm}'
    +'.hd{display:flex;justify-content:space-between;gap:8mm;margin-bottom:6mm}.h{border-collapse:collapse}.h td{padding:0 1.5mm 0 0;vertical-align:top}.h td:first-child{width:21mm}.tgl{white-space:nowrap;text-align:right}'
    +'.yth{margin-bottom:6mm}.yi{padding-left:7mm}.di{padding-left:8mm}'
@@ -1760,9 +1764,9 @@ function sbCss(pv){
    +'.tm{margin-top:10mm;font-size:11pt;page-break-inside:avoid}.tm ol{margin:1mm 0 0;padding-left:6mm}';
 }
 function sbBody(d){
-  var t=SURAT_TPL[d.tpl]||SURAT_TPL.biasa,nas=t.lay==='naskah',no=d.nomor||nomorSurat(t.jenis,d.tanggal,d.editId);
+  var t=SURAT_TPL[d.tpl]||SURAT_TPL.biasa,nas=t.lay==='naskah',no=d.nomor||nomorSurat(t.jenis,d.tanggal,d.editId,d.arsip||t.arsip);
   var isl=d.salam==='Islami',hor=d.salam==='Dengan hormat',tg=esc(d.tempat||'')+', '+sbTgl(d.tanggal);
-  var kop='<div class="kop"><img src="'+esc(LOGO())+'" alt=""><div class="kt">'+(d.kopInduk?'<div class="in">'+esc(d.kopInduk)+'</div>':'')+'<div class="kn">'+esc(d.kopNama||'')+'</div>'+(d.kopAlamat?'<small>'+esc(d.kopAlamat)+'</small>':'')+(d.kopKontak?'<small>'+esc(d.kopKontak)+'</small>':'')+(d.kopLegal?'<small>'+esc(d.kopLegal)+'</small>':'')+'</div><div class="spc"></div></div><div class="gr"></div>';
+  var kop='<div class="kop"><img src="'+esc(LOGO())+'" alt=""><div class="kt">'+(d.kopInduk?'<div class="in" style="font-size:'+sbFs(d.kopInduk,500,12,8)+'pt">'+esc(d.kopInduk)+'</div>':'')+'<div class="kn" style="font-size:'+sbFs(d.kopNama,500,16,9)+'pt">'+esc(d.kopNama||'')+'</div>'+(d.kopAlamat?'<small style="font-size:'+sbFs(sbSlash(d.kopAlamat),720,10,6.5)+'pt">'+esc(sbSlash(d.kopAlamat))+'</small>':'')+(d.kopKontak?'<small style="font-size:'+sbFs(d.kopKontak,720,10,6.5)+'pt">'+esc(d.kopKontak)+'</small>':'')+(d.kopLegal?'<small style="font-size:'+sbFs(d.kopLegal,720,10,6.5)+'pt">'+esc(d.kopLegal)+'</small>':'')+'</div></div><div class="gr"></div>';
   var hr=function(a,b,raw){return'<tr><td>'+a+'</td><td>:</td><td>'+(raw?b:esc(b))+'</td></tr>'};
   var tl=String(d.tujuan||'').split('\n').map(function(x){return x.trim()}).filter(Boolean);
   var kepala=nas?'<div class="jd">'+esc(d.perihal||'')+'</div><div class="no">Nomor: '+esc(no)+'</div>'
@@ -1785,11 +1789,11 @@ function sbForm(){
   var t=SURAT_TPL[SB.tpl]||SURAT_TPL.biasa,nas=t.lay==='naskah',tu=Object.keys(SURAT_TPL).map(function(k){return[k,SURAT_TPL[k].n]});
   var card=function(h,b){return'<div class="card"><h3>'+h+'</h3>'+b+'</div>'};
   $('sbf').innerHTML=
-   card('1. Jenis dan data surat','<div class="g2">'+sbF('tpl','Jenis surat','sel',tu,1)+sbF('tanggal','Tanggal surat','date')+sbF('tempat','Tempat surat','text')+sbF('nomor','Nomor surat (kosongkan agar otomatis)','text',0,1)+(nas?'':sbF('sifat','Sifat','sel',['','Biasa','Penting','Segera','Rahasia'])+sbF('lampiran','Lampiran','text'))+sbF('perihal',nas?'Judul surat':'Perihal (Hal)','text',0,1)+'</div>')
+   card('1. Jenis dan data surat','<div class="g2">'+sbF('tpl','Jenis surat','sel',tu,1)+sbF('tanggal','Tanggal surat','date')+sbF('tempat','Tempat surat','text')+sbF('arsip','Kode arsip (map)','sel',KODE_ARSIP,1)+sbF('nomor','Nomor surat (kosongkan agar otomatis)','text',0,1)+(nas?'':sbF('sifat','Sifat','sel',['','Biasa','Penting','Segera','Rahasia'])+sbF('lampiran','Lampiran','text'))+sbF('perihal',nas?'Judul surat':'Perihal (Hal)','text',0,1)+'</div>')
    +(nas?'':card('2. Tujuan surat','<div class="g2">'+sbF('tujuan','Yth. (satu baris satu penerima/jabatan)','area',3)+sbF('di','Di','text')+sbF('salam','Salam','sel',['Islami','Dengan hormat','Tanpa salam'])+'</div>'))
    +card((nas?'2':'3')+'. Isi surat','<div class="g2">'+sbF('pembuka','Paragraf pembuka','area',3)+sbF('rincian','Rincian (satu baris satu data, format Label: isi)','area',4)+sbF('isi','Isi dan penutup (pisahkan paragraf dengan baris kosong)','area',6)+'</div><p class="sub" style="text-align:left;margin-top:8px">Kode {lembaga}, {jabatan_ttd}, {nama_ttd}, dan {tanggal} otomatis diganti saat surat dibuat.</p>')
    +card((nas?'3':'4')+'. Penandatangan dan tembusan','<div class="g2">'+sbF('ttdPilih','Ditandatangani oleh','sel',['Direktur','Sekretaris','Bendahara','Lainnya'])+sbF('ttdJabatan','Jabatan','text')+sbF('ttdNama','Nama lengkap','text',0,1)+sbF('nip','NIP / NIK (opsional)','text',0,1)+sbF('tembusan','Tembusan (satu baris satu tujuan)','area',2)+'</div>')
-   +'<details class="card"><summary style="cursor:pointer;font-weight:600;color:var(--ht)">Kop surat</summary><div class="g2" style="margin-top:8px">'+sbF('kopInduk','Baris atas (induk/yayasan, opsional)','text',0,1)+sbF('kopNama','Nama lembaga','text',0,1)+sbF('kopAlamat','Alamat','area',2)+sbF('kopKontak','Telepon / WhatsApp / email / situs','text',0,1)+sbF('kopLegal','Legalitas (mis. SK Kemenkumham No. ..., opsional)','text',0,1)+'</div><button type="button" class="btn g s" id="sbk" style="margin-top:8px">Pakai data situs</button><p class="sub" style="text-align:left;margin-top:6px">Kop diingat di browser ini. Logo diambil dari Teks &amp; Pengaturan Situs.</p></details>';
+   +'<details class="card"><summary style="cursor:pointer;font-weight:600;color:var(--ht)">Kop surat</summary><div class="g2" style="margin-top:8px">'+sbF('kopInduk','Baris atas (induk/yayasan, opsional)','text',0,1)+sbF('kopNama','Nama lembaga','text',0,1)+sbF('kopAlamat','Alamat (pisahkan dengan garis miring /)','text',0,1)+sbF('kopKontak','Telepon / WhatsApp / email / situs','text',0,1)+sbF('kopLegal','Legalitas (mis. SK Kemenkumham No. ..., opsional)','text',0,1)+'</div><button type="button" class="btn g s" id="sbk" style="margin-top:8px">Pakai data situs</button><p class="sub" style="text-align:left;margin-top:6px">Kop diingat di browser ini. Logo diambil dari Teks &amp; Pengaturan Situs.</p></details>';
   var b=$('sbk');if(b)b.onclick=function(){Object.assign(SB,sbKopDefault());sbKopSimpan();sbForm();sbPreview()};
 }
 function sbFit(){
@@ -1807,13 +1811,13 @@ function sbPreview(){
 }
 function sbNomor(){
   if(SB.nomor)return;
-  var t=SURAT_TPL[SB.tpl]||SURAT_TPL.biasa;SB.nomor=nomorSurat(t.jenis,SB.tanggal,SB.editId);SB._auto=1;
+  var t=SURAT_TPL[SB.tpl]||SURAT_TPL.biasa;SB.nomor=nomorSurat(t.jenis,SB.tanggal,SB.editId,SB.arsip||t.arsip);SB._auto=1;
   var el=document.querySelector('#sbf [data-k=nomor]');if(el)el.value=SB.nomor;
 }
 function sbTpl(v,el){
   var t=SURAT_TPL[v];if(!t)return;
   if(SB._dirty&&!confirm('Ganti jenis surat? Perihal, pembuka, rincian, dan isi akan diganti dengan contoh jenis baru.')){el.value=SB.tpl;return}
-  SB.tpl=v;SB.perihal=t.perihal;SB.pembuka=t.pembuka;SB.rincian=t.rincian;SB.isi=t.isi;SB._dirty=0;
+  SB.tpl=v;SB.arsip=t.arsip||'UM';SB.perihal=t.perihal;SB.pembuka=t.pembuka;SB.rincian=t.rincian;SB.isi=t.isi;SB._dirty=0;
   if(SB._auto){SB.nomor='';SB._auto=0}
   if(t.lay==='naskah')SB.salam='Tanpa salam';else if(SB.salam==='Tanpa salam')SB.salam='Islami';
   sbForm();sbPreview();
@@ -1862,7 +1866,7 @@ async function suratBuat(){
     SB[k]=e.target.value;
     if(/^(perihal|tujuan|pembuka|rincian|isi)$/.test(k))SB._dirty=1;
     if(k==='nomor')SB._auto=0;
-    if(k==='tanggal'&&SB._auto){SB.nomor='';SB._auto=0;var el=document.querySelector('#sbf [data-k=nomor]');if(el)el.value=''}
+    if((k==='tanggal'||k==='arsip')&&SB._auto){SB.nomor='';SB._auto=0;var el=document.querySelector('#sbf [data-k=nomor]');if(el)el.value=''}
     if(k.indexOf('kop')===0)sbKopSimpan();
     sbPreview();
   });
@@ -1880,12 +1884,14 @@ async function suratBuat(){
   };
 }
 function romawi(n){return['','I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII'][n]||''}
-function nomorSurat(jenis,tgl,exId){
-  var tg=String(tgl||today()),th=tg.slice(0,4),bl=+tg.slice(5,7)||1;
-  var kode=jenis==='Surat Masuk'?'MSK':jenis==='Surat Keluar'?'KEL':jenis==='Surat Tugas'?'ST':'SK';
+var KODE_LEMBAGA='RQL-DF'; /* kode lembaga Rumah Quran dan Literasi Daarul Fikr */
+var KODE_ARSIP=[['UM','01 / UM - Umum, Legalitas, SK & SDM'],['KU','02 / KU - Keuangan, Sarpras & Donasi'],['RQ','03 / RQ - Program Rumah Quran & Kesantrian'],['LT','04 / LT - Program Literasi & Kepustakaan'],['HM','05 / HM - Humas & Kerja Sama']];
+function urutNomor(no){var p=String(no||'').split('/'),f=p[0].replace(/^SK\./,'');if(p[1]===KODE_LEMBAGA&&/^\d+$/.test(f))return+f;if(p.length>2&&/^\d{3}(\.\d+)*$/.test(p[0])&&/^\d+$/.test(p[1]))return+p[1];return parseInt(String(no||'').replace(/^\D+/,''),10)||0}
+function nomorSurat(jenis,tgl,exId,arsip){
+  var tg=String(tgl||today()),th=tg.slice(0,4),bl=+tg.slice(5,7)||1,masuk=jenis==='Surat Masuk',sk=jenis==='Surat Keputusan (SK)';
   var pakai={};(D.surat||[]).forEach(function(x){if(x.id!==exId&&x.nomor)pakai[x.nomor]=1});
-  var n=(D.surat||[]).filter(function(x){return x.jenis===jenis&&String(x.tanggal||'').slice(0,4)===th}).length+1,no,s;
-  do{s=String(n).padStart(3,'0');no=jenis==='Surat Masuk'?kode+'-'+s+'/'+th:s+'/'+kode+'/RQ-DF/'+romawi(bl)+'/'+th;n++}while(pakai[no]);
+  var n=(D.surat||[]).filter(function(x){return(x.jenis==='Surat Masuk')===masuk&&/^SK\./.test(x.nomor||'')===sk&&String(x.tanggal||'').slice(0,4)===th}).reduce(function(m,x){return Math.max(m,urutNomor(x.nomor))},0)+1,no,s;
+  do{s=String(n).padStart(3,'0');no=masuk?'MSK-'+s+'/'+th:(sk?'SK.':'')+s+'/'+KODE_LEMBAGA+'/'+(arsip||'UM')+'/'+romawi(bl)+'/'+th;n++}while(pakai[no]);
   return no;
 }
 function ringkasPos(pos,thn,exKasId){
