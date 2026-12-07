@@ -560,7 +560,7 @@ async function go(c){
   if(c==='pengajar'||c==='struktur')await loadOpt('staf');
   if(c==='staf'&&ROLE==='admin'){await Promise.all(['pengajar','struktur'].map(loadOpt));try{await Promise.all(['pengajar','struktur'].map(gabungKontak))}catch(e){}}
   if(c==='sesi'&&(ROLE==='sekretaris'||ROLE==='admin')&&D.sesi)await tarikAbsen();
-  c==='absenpeg'?absenpegTab():c==='absenrapat'?absenTab():c==='profil'?profilTab():c==='halaman'?halamanTab():c==='pilihan'?pilihanTab():c==='dash'?(ROLE==='sekretaris'||ROLE==='bendahara'?dashRole():dash()):c==='pengumuman'?pgmTab():c==='pengaturan'?setting():c==='laporan'?laporan():c==='ortu'?ortuTab():c==='staf'?stafTab():c==='lapkeu'?lapkeuTab():c==='rab'?rabTab():table(c);
+  c==='absenpeg'?absenpegTab():c==='absenrapat'?absenTab():c==='profil'?profilTab():c==='halaman'?halamanTab():c==='pilihan'?pilihanTab():c==='dash'?(ROLE==='sekretaris'||ROLE==='bendahara'?dashRole():dash()):c==='pengumuman'?pgmTab():c==='pengaturan'?setting():c==='laporan'?laporan():c==='ortu'?ortuTab():c==='staf'?stafTab():c==='lapkeu'?lapkeuTab():c==='buatsurat'?suratBuat():c==='rab'?rabTab():table(c);
 }
 
 function dashRole(){
@@ -573,7 +573,7 @@ function dashRole(){
     S=[['📥','Surat masuk bulan ini',n(sb,function(x){return/masuk/i.test(x.jenis||'')}),'surat',''],['📤','Surat keluar bulan ini',n(sb,function(x){return/keluar/i.test(x.jenis||'')}),'surat',''],['📂','Belum diarsipkan',n(D.surat,function(x){return x.arsip!=='Diarsipkan'}),'surat','w'],['🗓️','Agenda mendatang',n(D.rapat,function(x){return(x.tanggal||'')>=t0}),'rapat','bl'],['📁','Arsip dokumen',(D.dokumen||[]).length,'dokumen',''],['🗂️','Kontak & mitra aktif',n(D.anggota,function(x){return x.keadaan!=='Nonaktif'}),'anggota','']];
     T1='Agenda & rapat mendatang';L1=ag.length?ag.map(function(x){return'<tr><td>'+fmt(x.tanggal)+'</td><td><b>'+esc(x.judul||'-')+'</b><br><small style="color:#6b776f">'+esc(x.tempat||x.jenis||'')+'</small></td></tr>'}).join(''):'<tr><td style="color:#6b776f">Belum ada agenda mendatang.</td></tr>';
     T2='Surat terbaru';L2=sr.length?sr.map(function(x){return'<tr><td>'+fmt(x.tanggal)+'</td><td><b>'+esc(x.perihal||'-')+'</b><br><small style="color:#6b776f">'+esc(x.nomor||'')+' · '+esc(x.pihak||'')+'</small></td></tr>'}).join(''):'<tr><td style="color:#6b776f">Belum ada surat.</td></tr>';
-    QA=[['✉️','Surat','surat'],['🗓️','Rapat & agenda','rapat'],['📁','Arsip dokumen','dokumen'],['📣','Pengumuman','pengumuman']];
+    QA=[['🖋️','Buat surat otomatis','buatsurat'],['✉️','Surat','surat'],['🗓️','Rapat & agenda','rapat'],['📁','Arsip dokumen','dokumen'],['📣','Pengumuman','pengumuman']];
   }else{
     var tr=transaksiKas(),saldo=tr.reduce(function(s,x){return s+x.m-x.x},0),pb=hitungPeriode(th.slice(0,4),th.slice(5,7)),kw=kewajibanKini();
     var pg=(D.pengajuan||[]).filter(function(x){return x.tahap==='Diajukan'||x.tahap==='Diverifikasi'}).slice(0,6);
@@ -1158,7 +1158,7 @@ async function start(){
 }
 /* ===== v2: peran Direktur, nama akun, latar interaktif, menu pengumuman ===== */
 var ME=null;
-var KN=['profil','absenpeg','sesi','dash','pengumuman','santri','absensi','hafalan','bayar','laporan','staf','struktur','lapkeu','kas','rab','pengajuan','pajak','surat','rapat','dokumen','anggota'];
+var KN=['profil','absenpeg','sesi','dash','pengumuman','santri','absensi','hafalan','bayar','laporan','staf','struktur','lapkeu','kas','rab','pengajuan','pajak','surat','buatsurat','rapat','dokumen','anggota'];
 var KT={Umum:'#2e9e68',Penting:'#d9534f',Kegiatan:'#4a90d9',Libur:'#e6b422'};
 /* ===== Edit semua halaman ===== */
 var HALAMAN=[['index','Beranda'],['tentang','Tentang'],['struktur','Struktur'],['program','Program'],['pengajar','Pengajar'],['kegiatan','Kegiatan'],['pengumuman','Pengumuman'],['faq','FAQ'],['kontak','Kontak'],['daftar','Daftar Santri'],['galeri','Galeri'],['infaq','Infaq & Donasi'],['privasi','Kebijakan Privasi']];
@@ -1627,7 +1627,7 @@ function applyWho(){
   document.title=roleLabel()+' - Daarul Fikr';
 }
 function menuPeran(kp){
-  var SEK=['sesi','surat','rapat','dokumen','anggota'],KEU=['lapkeu','kas','rab','pengajuan','pajak'];
+  var SEK=['sesi','surat','buatsurat','rapat','dokumen','anggota'],KEU=['lapkeu','kas','rab','pengajuan','pajak'];
   if(ROLE==='sekretaris')return[['Akun Saya',['profil']],['Sekretariat',['dash'].concat(SEK,['pengumuman'])]];
   if(ROLE==='bendahara')return[['Akun Saya',['profil']],['Keuangan',['dash'].concat(KEU,['bayar'])]];
   var NG=kp?[['Akun Saya',['profil']],['Pantau',['dash','pengumuman','santri','absensi','hafalan','bayar','laporan']],['Lembaga',['staf','struktur']]]:[['Akun Saya',['profil']],['Operasional',['dash','pengumuman','santri','ortu','staf','absenpeg','hafalan','bayar','laporan']],['Isi Website',['halaman','pilihan','pengaturan','program','jadwal','agenda','statistik','testimoni','keunggulan','alur','faq','sorotan','pengajar','struktur','galeri']]];
@@ -1679,13 +1679,13 @@ var KAT_MASUK=['Iuran / Infaq','Hibah / Donasi','Anggaran / Bantuan','Penjualan'
 var KAT_KELUAR=['Belanja operasional','Honor / Gaji','Pengadaan barang','Kegiatan','Pajak','Lainnya'];
 var NEWC={sesi:1,surat:1,rapat:1,dokumen:1,anggota:1,kas:1,rab:1,pengajuan:1,pajak:1};
 var TULIS={kepala:['pengumuman'],sekretaris:['sesi','surat','rapat','dokumen','anggota','pengumuman'],bendahara:['kas','rab','pengajuan','pajak','bayar']};
-var MENU_ROLE={sekretaris:['profil','dash','pengumuman','sesi','surat','rapat','dokumen','anggota'],bendahara:['profil','dash','lapkeu','kas','rab','pengajuan','pajak','bayar']};
+var MENU_ROLE={sekretaris:['profil','dash','pengumuman','sesi','surat','buatsurat','rapat','dokumen','anggota'],bendahara:['profil','dash','lapkeu','kas','rab','pengajuan','pajak','bayar']};
 function roleLabel(){return{kepala:'Direktur',sekretaris:'Sekretaris',bendahara:'Bendahara'}[ROLE]||'Admin'}
 function roleBadge(){return{kepala:'👑 DIREKTUR',sekretaris:'📝 SEKRETARIS',bendahara:'💼 BENDAHARA'}[ROLE]||'🛡 ADMIN'}
 function bolehTulis(c){return !NEWC[c]||ROLE==='admin'||(TULIS[ROLE]||[]).indexOf(c)>=0}
 function awalPeran(){return'dash'}
 function muatKhusus(c){
-  var M={absenpeg:[],surat:['surat'],rapat:['rapat'],sesi:['sesi','struktur','pengajar'],dokumen:['dokumen'],anggota:['anggota'],kas:['kas','rab'],rab:['rab','kas'],pengajuan:['pengajuan','rab','kas'],pajak:['pajak'],lapkeu:['kas','rab','pengajuan','pajak','bayar']};
+  var M={absenpeg:[],surat:['surat'],buatsurat:['surat'],rapat:['rapat'],sesi:['sesi','struktur','pengajar'],dokumen:['dokumen'],anggota:['anggota'],kas:['kas','rab'],rab:['rab','kas'],pengajuan:['pengajuan','rab','kas'],pajak:['pajak'],lapkeu:['kas','rab','pengajuan','pajak','bayar']};
   if(M[c])return M[c];
   if(ROLE==='sekretaris'||ROLE==='bendahara'){if(c==='dash')return ROLE==='sekretaris'?['sesi','surat','rapat','dokumen','anggota','pengumuman']:['kas','rab','pengajuan','pajak','bayar'];if(c==='profil'||c==='absenrapat'||c==='absenpeg')return[];if(c==='bayar')return['santri','bayar'];if(c==='pengumuman')return['pengumuman']}
   return null;
@@ -1693,7 +1693,7 @@ function muatKhusus(c){
 function segarkan(c){if(cur==='staf'){loadOpt(c).then(function(){return gabungKontak(c)}).then(hitungKandidat);return}c==='pengumuman'?pgmTab():c==='rab'?rabTab():rows(c)}
 function unik(a){var s={};return a.filter(function(x){if(s[x])return false;s[x]=1;return true})}
 function posRab(){return unik([''].concat((D.rab||[]).map(function(x){return x.pos}).filter(Boolean)))}
-Object.assign(IC,{absenpeg:'🕘',sesi:'📋',absenrapat:'✅',surat:'✉️',rapat:'🗓️',dokumen:'📁',anggota:'🗂️',kas:'💵',rab:'🧮',pengajuan:'📝',pajak:'🧾',lapkeu:'📑'});
+Object.assign(IC,{absenpeg:'🕘',sesi:'📋',absenrapat:'✅',surat:'✉️',buatsurat:'🖋️',rapat:'🗓️',dokumen:'📁',anggota:'🗂️',kas:'💵',rab:'🧮',pengajuan:'📝',pajak:'🧾',lapkeu:'📑'});
 T.absenrapat={t:'Absen Kegiatan'};T.absenpeg={t:'Presensi'};
 var JENIS_SESI=['Rapat','Pertemuan','Pelatihan','Kegiatan Lain'];
 T.sesi={t:'Absensi Kegiatan',flt:['jenis',JENIS_SESI],f:[['jenis','Jenis','sel',JENIS_SESI,1],['judul','Nama rapat / pertemuan / kegiatan','text',0,1],['tanggal','Tanggal','date',0,1],['waktu','Waktu','time'],['tempat','Tempat'],['sasaran','Sasaran absen','sel',['Pengurus & Pengajar','Pengurus','Pengajar']],['absen','Absen mandiri lewat akun masing-masing','sel',['Tutup','Buka']],['ket','Catatan','area']],c:['tanggal','judul','jenis','sasaran','absen','hadirn'],act:[['Buka absen','sesiBuka',function(x){return x.absen!=='Buka'}],['Tutup absen','sesiTutup',function(x){return x.absen==='Buka'}],['Presensi','hadirForm'],['Cetak','cetakSesi',null,'baca']]};
@@ -1706,6 +1706,179 @@ T.rab={t:'Anggaran (RAB)',f:[['tahun','Tahun anggaran','number',0,1],['pos','Pos
 T.pengajuan={t:'Pengajuan Dana',flt:['tahap',['Diajukan','Diverifikasi','Ditolak','Dibayar']],f:[['tanggal','Tanggal pengajuan','date',0,1],['pemohon','Divisi / pemohon','text',0,1],['keperluan','Keperluan','text',0,1],['jumlah','Jumlah diajukan (Rp)','number',0,1],['pos','Pos anggaran (RAB)','sel',posRab],['tautan','Tautan lampiran / proposal','url'],['foto','Foto bukti / kwitansi','foto'],['tahap','Tahap','sel',['Diajukan','Diverifikasi','Ditolak','Dibayar']],['catatan','Catatan verifikasi','area']],c:['tanggal','pemohon','keperluan','pos','jumlah','tahap'],act:[['Verifikasi','pgjVerif',function(x){return!x.tahap||x.tahap==='Diajukan'}],['Tolak','pgjTolak',function(x){return!x.tahap||x.tahap==='Diajukan'||x.tahap==='Diverifikasi'}],['Bayar','pgjBayar',function(x){return x.tahap==='Diverifikasi'}],['Bukti kas','cetakPgj',function(x){return x.tahap==='Dibayar'},'baca']]};
 T.pajak={t:'Pajak',flt:['jenis',['PPh 21','PPh 22','PPh 23','PPh 4 ayat 2','PPN','Lainnya']],f:[['tanggal','Tanggal transaksi','date',0,1],['jenis','Jenis pajak','sel',['PPh 21','PPh 22','PPh 23','PPh 4 ayat 2','PPN','Lainnya']],['uraian','Transaksi / uraian','text',0,1],['dpp','Dasar pengenaan pajak (Rp)','number',0,1],['tarif','Tarif (%), mis. 5 atau 2,5','text',0,1],['jumlah','Jumlah pajak (Rp), kosongkan agar dihitung otomatis','number'],['tahap','Tahap','sel',['Dipotong','Disetor','Dilaporkan']],['ntpn','NTPN / bukti setor'],['ket','Keterangan','area']],c:['tanggal','jenis','uraian','dpp','tarif','jumlah','tahap'],act:[['Lanjut tahap','pjkLanjut',function(x){return x.tahap!=='Dilaporkan'}]]};
 T.lapkeu={t:'Laporan Keuangan',x:1,f:[],c:[]};
+T.buatsurat={t:'Buat Surat Otomatis',x:1,f:[],c:[]};
+/* ===== Pembuat Surat Otomatis: kop & tata letak mengikuti tata naskah dinas (A4, Times New Roman 12 pt, margin kiri 3 cm) ===== */
+var LEMBAGA='Rumah Quran dan Literasi Daarul Fikr',SB=null,SB_T=0;
+var SURAT_TPL={
+ undangan:{n:'Surat Undangan',lay:'biasa',jenis:'Surat Keluar',perihal:'Undangan',pembuka:'Sehubungan dengan akan dilaksanakannya kegiatan di {lembaga}, dengan hormat kami mengundang Bapak/Ibu/Saudara untuk hadir pada:',rincian:'Hari/Tanggal: \nWaktu: \nTempat: \nAcara: ',isi:'Mengingat pentingnya acara tersebut, kami mengharapkan kehadiran Bapak/Ibu/Saudara tepat pada waktunya.\n\nDemikian undangan ini kami sampaikan. Atas perhatian dan kehadirannya, kami ucapkan terima kasih.'},
+ pemberitahuan:{n:'Surat Pemberitahuan',lay:'biasa',jenis:'Surat Keluar',perihal:'Pemberitahuan',pembuka:'Melalui surat ini kami memberitahukan bahwa ...',rincian:'',isi:'Demikian pemberitahuan ini kami sampaikan. Atas perhatian dan kerja samanya, kami ucapkan terima kasih.'},
+ permohonan:{n:'Surat Permohonan',lay:'biasa',jenis:'Surat Keluar',perihal:'Permohonan ...',pembuka:'Sehubungan dengan kegiatan ... yang akan dilaksanakan oleh {lembaga}, dengan hormat kami mengajukan permohonan ...',rincian:'',isi:'Besar harapan kami agar permohonan ini dapat dikabulkan. Atas perhatian dan bantuan Bapak/Ibu, kami ucapkan terima kasih.'},
+ biasa:{n:'Surat Resmi Umum / Balasan',lay:'biasa',jenis:'Surat Keluar',perihal:'',pembuka:'',rincian:'',isi:''},
+ tugas:{n:'Surat Tugas',lay:'naskah',jenis:'Surat Tugas',perihal:'Surat Tugas',pembuka:'Yang bertanda tangan di bawah ini, {jabatan_ttd} {lembaga}, dengan ini menugaskan kepada:',rincian:'Nama: \nJabatan: \nAlamat: ',isi:'Untuk melaksanakan tugas ... pada hari/tanggal ... bertempat di ...\n\nDemikian surat tugas ini dibuat untuk dilaksanakan dengan penuh tanggung jawab.'},
+ keterangan:{n:'Surat Keterangan',lay:'naskah',jenis:'Surat Keluar',perihal:'Surat Keterangan',pembuka:'Yang bertanda tangan di bawah ini, {jabatan_ttd} {lembaga}, menerangkan bahwa:',rincian:'Nama: \nTempat/Tanggal Lahir: \nAlamat: ',isi:'Yang bersangkutan benar tercatat sebagai ... di {lembaga}.\n\nDemikian surat keterangan ini dibuat dengan sebenarnya untuk dapat dipergunakan sebagaimana mestinya.'}
+};
+function sbKopDefault(){
+  var DEF=Object.assign({},window.SITE||{},window.SITE_DEFAULT||{}),g=function(k){return(SET&&SET[k])||DEF[k]||''};
+  return{kopInduk:'',kopNama:'RUMAH QURAN DAN LITERASI DAARUL FIKR',kopAlamat:g('alamat')||'Desa Tolondadu, Kec. Bolaang Uki, Kab. Bolaang Mongondow Selatan, Sulawesi Utara',kopKontak:[g('wa')&&'WhatsApp: '+g('wa'),g('email')&&'Email: '+g('email')].filter(Boolean).join(' | '),kopLegal:''};
+}
+function sbAwal(){
+  var t=SURAT_TPL.undangan,k=sbKopDefault(),o=null;
+  try{o=JSON.parse(localStorage.getItem('df_kop')||'null')}catch(e){}
+  if(o)Object.keys(k).forEach(function(x){if(o[x]!=null)k[x]=o[x]});
+  return Object.assign({tpl:'undangan',tanggal:today(),tempat:'Tolondadu',nomor:'',sifat:'',lampiran:'-',perihal:t.perihal,tujuan:'',di:'Tempat',salam:'Islami',pembuka:t.pembuka,rincian:t.rincian,isi:t.isi,ttdPilih:'Direktur',ttdJabatan:'',ttdNama:'',nip:'',tembusan:'',editId:''},k);
+}
+function sbKopSimpan(){try{var o={};['kopInduk','kopNama','kopAlamat','kopKontak','kopLegal'].forEach(function(x){o[x]=SB[x]});localStorage.setItem('df_kop',JSON.stringify(o))}catch(e){}}
+function sbTtd(p){
+  if(p==='Direktur')return{ttdJabatan:'Direktur',ttdNama:kepalaDari().nama};
+  if(p==='Sekretaris')return{ttdJabatan:'Sekretaris',ttdNama:namaPeran('Sekretaris')};
+  if(p==='Bendahara')return{ttdJabatan:'Bendahara',ttdNama:namaPeran('Bendahara')};
+  return null;
+}
+function sbTgl(v){if(!v)return'';var d=new Date(v+'T00:00:00');return isNaN(d)?v:d.toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'})}
+function sbIsi(s,d){return String(s||'').replace(/\{(lembaga|nama_ttd|jabatan_ttd|tanggal)\}/g,function(m,k){return k==='lembaga'?LEMBAGA:k==='nama_ttd'?(d.ttdNama||'(nama penandatangan)'):k==='jabatan_ttd'?(d.ttdJabatan||'(jabatan)'):sbTgl(d.tanggal)})}
+function sbPar(t,d){
+  var s=sbIsi(t,d).trim();if(!s)return'';
+  return s.split(/\n{2,}/).map(function(p){return'<p class="p">'+esc(p.trim()).replace(/\n/g,'<br>')+'</p>'}).join('');
+}
+function sbRinci(t,d){
+  var L=sbIsi(t,d).split('\n').filter(function(x){return x.trim()});if(!L.length)return'';
+  return'<table class="r">'+L.map(function(x){var i=x.indexOf(':');if(i<0)return'<tr><td colspan="3">'+esc(x.trim())+'</td></tr>';var v=x.slice(i+1).trim();return'<tr><td class="a">'+esc(x.slice(0,i).trim())+'</td><td class="c">:</td><td>'+(v?esc(v):'..............................')+'</td></tr>'}).join('')+'</table>';
+}
+function sbCss(pv){
+  return'*{box-sizing:border-box}'
+   +(pv?'html{background:#fff}body{margin:0;padding:20mm 25mm 20mm 30mm;width:210mm;min-height:297mm}':'@page{size:A4;margin:20mm 25mm 20mm 30mm}body{margin:0}')
+   +'body{font-family:"Times New Roman",Times,serif;font-size:12pt;line-height:1.5;color:#000;-webkit-print-color-adjust:exact;print-color-adjust:exact}'
+   +'.kop{display:flex;align-items:center;gap:4mm;padding-bottom:2mm;border-bottom:3px solid #000}.kop img,.kop .spc{width:24mm;height:24mm;object-fit:contain;flex:none}'
+   +'.kt{flex:1;text-align:center;line-height:1.25}.kt .in{font-size:12pt;font-weight:bold}.kt .kn{font-size:16pt;font-weight:bold}.kt small{display:block;font-size:10pt;line-height:1.3}'
+   +'.gr{border-top:1px solid #000;margin:1px 0 7mm}'
+   +'.hd{display:flex;justify-content:space-between;gap:8mm;margin-bottom:6mm}.h{border-collapse:collapse}.h td{padding:0 1.5mm 0 0;vertical-align:top}.h td:first-child{width:21mm}.tgl{white-space:nowrap;text-align:right}'
+   +'.yth{margin-bottom:6mm}.yi{padding-left:7mm}.di{padding-left:8mm}'
+   +'.jd{text-align:center;font-weight:bold;text-decoration:underline;text-transform:uppercase;font-size:14pt;line-height:1.3}.no{text-align:center;margin-bottom:6mm}'
+   +'.s{margin:0 0 6pt}.p{margin:0 0 6pt;text-align:justify;text-indent:12.5mm}'
+   +'.r{margin:2pt 0 8pt 12.5mm;border-collapse:collapse}.r td{padding:0 2mm 0 0;vertical-align:top}.r .a{width:38mm}.r .c{width:4mm}'
+   +'.ttd{margin:8mm 0 0 auto;width:72mm;text-align:center;page-break-inside:avoid}.ttd .sp{height:24mm}.ttd .nm{font-weight:bold;text-decoration:underline}'
+   +'.tm{margin-top:10mm;font-size:11pt;page-break-inside:avoid}.tm ol{margin:1mm 0 0;padding-left:6mm}';
+}
+function sbBody(d){
+  var t=SURAT_TPL[d.tpl]||SURAT_TPL.biasa,nas=t.lay==='naskah',no=d.nomor||nomorSurat(t.jenis,d.tanggal,d.editId);
+  var isl=d.salam==='Islami',hor=d.salam==='Dengan hormat',tg=esc(d.tempat||'')+', '+sbTgl(d.tanggal);
+  var kop='<div class="kop"><img src="'+esc(LOGO())+'" alt=""><div class="kt">'+(d.kopInduk?'<div class="in">'+esc(d.kopInduk)+'</div>':'')+'<div class="kn">'+esc(d.kopNama||'')+'</div>'+(d.kopAlamat?'<small>'+esc(d.kopAlamat)+'</small>':'')+(d.kopKontak?'<small>'+esc(d.kopKontak)+'</small>':'')+(d.kopLegal?'<small>'+esc(d.kopLegal)+'</small>':'')+'</div><div class="spc"></div></div><div class="gr"></div>';
+  var hr=function(a,b,raw){return'<tr><td>'+a+'</td><td>:</td><td>'+(raw?b:esc(b))+'</td></tr>'};
+  var tl=String(d.tujuan||'').split('\n').map(function(x){return x.trim()}).filter(Boolean);
+  var kepala=nas?'<div class="jd">'+esc(d.perihal||'')+'</div><div class="no">Nomor: '+esc(no)+'</div>'
+    :'<div class="hd"><table class="h">'+hr('Nomor',no)+(d.sifat?hr('Sifat',d.sifat):'')+hr('Lampiran',d.lampiran||'-')+hr('Hal','<b>'+esc(d.perihal||'')+'</b>',1)+'</table><div class="tgl">'+tg+'</div></div>'
+    +'<div class="yth"><div>Yth. '+(tl.length?esc(tl[0]):'..............................')+'</div>'+tl.slice(1).map(function(x){return'<div class="yi">'+esc(x)+'</div>'}).join('')+'<div>di</div><div class="di">'+esc(d.di||'Tempat')+'</div></div>';
+  var buka=nas?'':isl?'<p class="s">Assalamu&#39;alaikum Warahmatullahi Wabarakatuh.</p>':hor?'<p class="s">Dengan hormat,</p>':'';
+  var tutup=(!nas&&isl)?'<p class="s">Wassalamu&#39;alaikum Warahmatullahi Wabarakatuh.</p>':'';
+  var ttd='<div class="ttd">'+(nas?'<div>'+tg+'</div>':'')+(!nas&&hor?'<div>Hormat kami,</div>':'')+'<div>'+esc(d.ttdJabatan||'')+',</div><div class="sp"></div><div class="nm">'+esc(d.ttdNama||'(................................)')+'</div>'+(d.nip?'<div>'+esc(d.nip)+'</div>':'')+'</div>';
+  var tb=String(d.tembusan||'').split('\n').map(function(x){return x.trim()}).filter(Boolean);
+  var tem=tb.length?'<div class="tm">Tembusan:<ol>'+tb.map(function(x){return'<li>'+esc(x)+'</li>'}).join('')+'</ol></div>':'';
+  return kop+kepala+buka+sbPar(d.pembuka,d)+sbRinci(d.rincian,d)+sbPar(d.isi,d)+tutup+ttd+tem;
+}
+function sbF(k,lab,t,o,full){
+  var v=SB[k]==null?'':SB[k],cl=(full||t==='area')?' class="f"':'';
+  if(t==='sel')return'<label'+cl+'>'+lab+'<select data-k="'+k+'">'+o.map(function(x){var a=Array.isArray(x)?x:[x,x];return'<option value="'+esc(a[0])+'"'+(a[0]===v?' selected':'')+'>'+esc(a[1])+'</option>'}).join('')+'</select></label>';
+  if(t==='area')return'<label'+cl+'>'+lab+'<textarea data-k="'+k+'" rows="'+(o||3)+'">'+esc(v)+'</textarea></label>';
+  return'<label'+cl+'>'+lab+'<input data-k="'+k+'" type="'+(t||'text')+'" value="'+esc(v)+'"></label>';
+}
+function sbForm(){
+  var t=SURAT_TPL[SB.tpl]||SURAT_TPL.biasa,nas=t.lay==='naskah',tu=Object.keys(SURAT_TPL).map(function(k){return[k,SURAT_TPL[k].n]});
+  var card=function(h,b){return'<div class="card"><h3>'+h+'</h3>'+b+'</div>'};
+  $('sbf').innerHTML=
+   card('1. Jenis dan data surat','<div class="g2">'+sbF('tpl','Jenis surat','sel',tu,1)+sbF('tanggal','Tanggal surat','date')+sbF('tempat','Tempat surat','text')+sbF('nomor','Nomor surat (kosongkan agar otomatis)','text',0,1)+(nas?'':sbF('sifat','Sifat','sel',['','Biasa','Penting','Segera','Rahasia'])+sbF('lampiran','Lampiran','text'))+sbF('perihal',nas?'Judul surat':'Perihal (Hal)','text',0,1)+'</div>')
+   +(nas?'':card('2. Tujuan surat','<div class="g2">'+sbF('tujuan','Yth. (satu baris satu penerima/jabatan)','area',3)+sbF('di','Di','text')+sbF('salam','Salam','sel',['Islami','Dengan hormat','Tanpa salam'])+'</div>'))
+   +card((nas?'2':'3')+'. Isi surat','<div class="g2">'+sbF('pembuka','Paragraf pembuka','area',3)+sbF('rincian','Rincian (satu baris satu data, format Label: isi)','area',4)+sbF('isi','Isi dan penutup (pisahkan paragraf dengan baris kosong)','area',6)+'</div><p class="sub" style="text-align:left;margin-top:8px">Kode {lembaga}, {jabatan_ttd}, {nama_ttd}, dan {tanggal} otomatis diganti saat surat dibuat.</p>')
+   +card((nas?'3':'4')+'. Penandatangan dan tembusan','<div class="g2">'+sbF('ttdPilih','Ditandatangani oleh','sel',['Direktur','Sekretaris','Bendahara','Lainnya'])+sbF('ttdJabatan','Jabatan','text')+sbF('ttdNama','Nama lengkap','text',0,1)+sbF('nip','NIP / NIK (opsional)','text',0,1)+sbF('tembusan','Tembusan (satu baris satu tujuan)','area',2)+'</div>')
+   +'<details class="card"><summary style="cursor:pointer;font-weight:600;color:var(--ht)">Kop surat</summary><div class="g2" style="margin-top:8px">'+sbF('kopInduk','Baris atas (induk/yayasan, opsional)','text',0,1)+sbF('kopNama','Nama lembaga','text',0,1)+sbF('kopAlamat','Alamat','area',2)+sbF('kopKontak','Telepon / WhatsApp / email / situs','text',0,1)+sbF('kopLegal','Legalitas (mis. SK Kemenkumham No. ..., opsional)','text',0,1)+'</div><button type="button" class="btn g s" id="sbk" style="margin-top:8px">Pakai data situs</button><p class="sub" style="text-align:left;margin-top:6px">Kop diingat di browser ini. Logo diambil dari Teks &amp; Pengaturan Situs.</p></details>';
+  var b=$('sbk');if(b)b.onclick=function(){Object.assign(SB,sbKopDefault());sbKopSimpan();sbForm();sbPreview()};
+}
+function sbFit(){
+  var w=$('sbw'),f=$('sbp');if(!w||!f)return;
+  var av=w.clientWidth-24,k=Math.min(1,av/794);
+  f.style.transformOrigin='0 0';f.style.transform='scale('+k+')';f.style.marginLeft=Math.max(0,(av-794*k)/2)+'px';w.style.height=(f.offsetHeight*k+24)+'px';
+}
+function sbPreview(){
+  clearTimeout(SB_T);
+  SB_T=setTimeout(function(){
+    var f=$('sbp');if(!f)return;
+    f.onload=function(){try{f.style.height=Math.max(1123,f.contentDocument.documentElement.scrollHeight)+'px'}catch(e){}sbFit()};
+    f.srcdoc='<!DOCTYPE html><html lang="id"><head><meta charset="UTF-8"><style>'+sbCss(true)+'</style></head><body>'+sbBody(SB)+'</body></html>';
+  },200);
+}
+function sbNomor(){
+  if(SB.nomor)return;
+  var t=SURAT_TPL[SB.tpl]||SURAT_TPL.biasa;SB.nomor=nomorSurat(t.jenis,SB.tanggal,SB.editId);SB._auto=1;
+  var el=document.querySelector('#sbf [data-k=nomor]');if(el)el.value=SB.nomor;
+}
+function sbTpl(v,el){
+  var t=SURAT_TPL[v];if(!t)return;
+  if(SB._dirty&&!confirm('Ganti jenis surat? Perihal, pembuka, rincian, dan isi akan diganti dengan contoh jenis baru.')){el.value=SB.tpl;return}
+  SB.tpl=v;SB.perihal=t.perihal;SB.pembuka=t.pembuka;SB.rincian=t.rincian;SB.isi=t.isi;SB._dirty=0;
+  if(SB._auto){SB.nomor='';SB._auto=0}
+  if(t.lay==='naskah')SB.salam='Tanpa salam';else if(SB.salam==='Tanpa salam')SB.salam='Islami';
+  sbForm();sbPreview();
+}
+function sbCek(){
+  if(!String(SB.perihal||'').trim()){alert('Isi perihal atau judul surat terlebih dahulu.');return false}
+  if(!SB.tanggal){alert('Isi tanggal surat.');return false}
+  return true;
+}
+function sbCetak(){
+  if(!sbCek())return;sbNomor();sbPreview();
+  pr('Surat '+String(SB.nomor).replace(/[\/\\]/g,'-'),sbCss(false),sbBody(SB));
+  toast('Di jendela cetak, pilih "Simpan sebagai PDF" bila ingin berkas PDF');
+}
+function sbDaftar(){
+  var L=(D.surat||[]).filter(function(x){return x.draf}).sort(function(a,b){return(a.tanggal||'')<(b.tanggal||'')?1:-1});
+  return'<option value="">Muat surat tersimpan…</option>'+L.map(function(x){return'<option value="'+esc(x.id)+'">'+esc(fmt(x.tanggal)+' · '+(x.nomor||'')+' · '+(x.perihal||''))+'</option>'}).join('');
+}
+async function sbSimpan(){
+  if(!sbCek())return;sbNomor();
+  var t=SURAT_TPL[SB.tpl]||SURAT_TPL.biasa,draf={};
+  Object.keys(SB).forEach(function(k){if(k.charAt(0)!=='_'&&k!=='editId')draf[k]=SB[k]});
+  var rec={jenis:t.jenis,tanggal:SB.tanggal,nomor:SB.nomor,pihak:String(SB.tujuan||'').split('\n')[0].trim(),perihal:SB.perihal,ringkasan:String(SB.isi||SB.pembuka||'').slice(0,300),arsip:'Aktif',draf:JSON.stringify(draf)};
+  try{
+    if(SB.editId){await DB.set('surat',SB.editId,rec);var x=find('surat',SB.editId);if(x)Object.assign(x,rec);else D.surat.push(Object.assign({id:SB.editId},rec))}
+    else{rec.id=await DB.add('surat',rec);D.surat.push(rec);SB.editId=rec.id}
+    var sl=$('sbl');if(sl){sl.innerHTML=sbDaftar();sl.value=SB.editId}
+    toast('Surat tersimpan di menu Persuratan');
+  }catch(e){alert('Gagal menyimpan: '+DB.err(e))}
+}
+async function suratBuat(){
+  await Promise.all(['staf','struktur','pengaturan'].map(loadOpt));
+  if(cur!=='buatsurat')return;
+  if(!SB)SB=sbAwal();
+  if(!SB.ttdNama){var o=sbTtd(SB.ttdPilih);if(o)Object.assign(SB,o)}
+  var bisa=bolehTulis('surat');
+  if(!$('sbcss')){var st=document.createElement('style');st.id='sbcss';st.textContent='.sbg{display:grid;grid-template-columns:minmax(300px,440px) minmax(0,1fr);gap:16px;align-items:start}@media(max-width:1100px){.sbg{grid-template-columns:1fr}}#sbf .card,#sbf details.card{margin-bottom:14px}#sbf label{margin-top:8px}#sbw{background:#d9ded9;border-radius:14px;padding:12px;overflow:hidden}#sbp{width:794px;height:1123px;border:0;background:#fff;display:block;box-shadow:0 6px 20px rgba(0,0,0,.18)}';document.head.appendChild(st)}
+  $('main').innerHTML='<div class="bar"><select id="sbl">'+sbDaftar()+'</select><button class="btn g" id="sbn">Surat baru</button>'+(bisa?'<button class="btn ic" id="sbs" title="Simpan ke Persuratan" aria-label="Simpan ke Persuratan">💾</button>':'')+'<button class="btn e ic" id="sbc" title="Cetak atau simpan PDF" aria-label="Cetak atau simpan PDF">🖨</button></div>'
+   +(bisa?'':'<p class="sub" style="text-align:left;margin-bottom:10px">Akun ini dapat membuat dan mencetak surat, tetapi tidak dapat menyimpannya ke Persuratan.</p>')
+   +'<div class="sbg"><div id="sbf"></div><div><div id="sbw"><iframe id="sbp" title="Pratinjau surat"></iframe></div><p class="sub" style="text-align:left;margin-top:8px">Format: kertas A4, huruf Times New Roman 12 pt, margin kiri 3 cm, atas/kanan/bawah 2 sampai 2,5 cm, kop dengan garis ganda, penomoran otomatis mengikuti menu Persuratan.</p></div></div>';
+  sbForm();sbPreview();
+  if(!window.__sbR){window.__sbR=1;addEventListener('resize',sbFit)}
+  var F=$('sbf');
+  F.addEventListener('input',function(e){
+    var k=e.target.dataset&&e.target.dataset.k;if(!k||k==='tpl')return;
+    SB[k]=e.target.value;
+    if(/^(perihal|tujuan|pembuka|rincian|isi)$/.test(k))SB._dirty=1;
+    if(k==='nomor')SB._auto=0;
+    if(k==='tanggal'&&SB._auto){SB.nomor='';SB._auto=0;var el=document.querySelector('#sbf [data-k=nomor]');if(el)el.value=''}
+    if(k.indexOf('kop')===0)sbKopSimpan();
+    sbPreview();
+  });
+  F.addEventListener('change',function(e){
+    var k=e.target.dataset&&e.target.dataset.k;
+    if(k==='tpl')sbTpl(e.target.value,e.target);
+    else if(k==='ttdPilih'){var o2=sbTtd(e.target.value);if(o2){Object.assign(SB,o2);sbForm()}sbPreview()}
+  });
+  $('sbc').onclick=sbCetak;if($('sbs'))$('sbs').onclick=sbSimpan;
+  $('sbn').onclick=function(){SB=sbAwal();var o3=sbTtd(SB.ttdPilih);if(o3)Object.assign(SB,o3);$('sbl').value='';sbForm();sbPreview()};
+  $('sbl').onchange=function(){
+    var x=find('surat',this.value);if(!x||!x.draf)return;
+    var o4;try{o4=JSON.parse(x.draf)}catch(er){alert('Data surat tersimpan tidak terbaca.');return}
+    SB=Object.assign(sbAwal(),o4);SB.editId=x.id;SB._dirty=1;sbForm();sbPreview();toast('Surat dimuat');
+  };
+}
 function romawi(n){return['','I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII'][n]||''}
 function nomorSurat(jenis,tgl,exId){
   var tg=String(tgl||today()),th=tg.slice(0,4),bl=+tg.slice(5,7)||1;
